@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><script src="gate.js"></script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Building a Productivity System with Claude — a simple walkthrough</title>
+<style>
+  :root{color-scheme:light}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f7f4;color:#17251f;font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:48px 24px 64px}
+  h1{font-size:30px;margin:0 0 6px;color:#153f32}
+  p.sub{color:#64736c;margin:0 0 32px}
+  h2{font-size:21px;margin:40px 0 10px;color:#153f32}
+  h3{font-size:16px;margin:20px 0 6px}
+  p{margin:0 0 12px}
+  code{background:#e7efe9;border-radius:5px;padding:1px 6px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+  pre{background:#0e1a14;color:#d6e8dc;border-radius:12px;padding:16px 18px;overflow:auto;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+  pre .u{color:#8fd0a8}
+  pre .c{color:#7c8f84}
+  .layers{display:grid;gap:10px;margin:14px 0 4px}
+  .layer{background:#fff;border:1px solid #dce5df;border-left:4px solid #168653;border-radius:12px;padding:12px 16px}
+  .layer b{color:#153f32}
+  .layer span{color:#64736c;font-size:14px}
+  .cards{display:grid;gap:12px;margin:14px 0}
+  .card{background:#fff;border:1px solid #dce5df;border-radius:14px;padding:16px 18px;box-shadow:0 2px 6px #1c38260a}
+  .card b{color:#153f32;font-size:16px}
+  .card .tag{display:inline-block;font-size:12px;color:#168653;background:#e7efe9;border-radius:20px;padding:2px 10px;margin-bottom:8px}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;border:1px solid #dce5df;border-radius:12px;padding:16px;margin:12px 0}
+  .flow .box{background:#eef5f0;border:1px solid #cfe0d5;border-radius:8px;padding:8px 12px;font-size:14px;font-weight:600;color:#153f32}
+  .flow .arrow{color:#168653;font-weight:700}
+  .note{background:#fff8ec;border:1px solid #f0dcae;border-radius:12px;padding:12px 16px;font-size:14.5px;margin:14px 0}
+  ol{margin:8px 0 8px;padding-left:22px}
+  ol li{margin:6px 0}
+  .done{color:#168653;font-weight:700}
+  a{color:#168653}
+  footer{color:#9aa7a0;font-size:13px;margin-top:40px;border-top:1px solid #dce5df;padding-top:16px}
+</style></head><body>
+<div class="wrap">
+
+  <h1>Building a Productivity System with Claude</h1>
+  <p class="sub">A simple, example-first walkthrough of what&rsquo;s possible &mdash; and the few pieces actually worth setting up. Companion to the full research doc.</p>
+
+  <h2>The whole idea in one line</h2>
+  <p>A &ldquo;productivity system&rdquo; is just <b>an always-on Claude you can reach from your phone, wired to your tools, that answers on demand <i>and</i> runs jobs on a schedule.</b> The chat is the boring part &mdash; the leverage is tools&nbsp;+&nbsp;automation&nbsp;+&nbsp;memory.</p>
+
+  <h2>The 4-layer model</h2>
+  <p>Every setup &mdash; yours or your friends&rsquo; &mdash; is one choice per layer:</p>
+  <div class="layers">
+    <div class="layer"><b>1 &middot; Host</b> &mdash; <span>where Claude runs: your laptop &rarr; a Mac mini / spare laptop / the cloud</span></div>
+    <div class="layer"><b>2 &middot; Control surface</b> &mdash; <span>how you reach it: terminal &middot; Claude mobile app + Remote Control &middot; <code>claude.ai/code</code> &middot; a chat channel</span></div>
+    <div class="layer"><b>3 &middot; Toolbelt</b> &mdash; <span>what it can touch: MCP servers, skills, your files &amp; APIs (advice &rarr; action)</span></div>
+    <div class="layer"><b>4 &middot; Automation</b> &mdash; <span>when it runs without you: hooks, scheduled cloud tasks, background agents</span></div>
+  </div>
+
+  <h2>Three setups worth copying</h2>
+  <div class="cards">
+    <div class="card"><div class="tag">zero hardware</div><br><b>Cloud sessions</b><p style="margin:6px 0 0;color:#425049;font-size:14.5px">Drive Claude Code from <code>claude.ai</code> in a browser or the phone app. Nothing to host. Best first step.</p></div>
+    <div class="card"><div class="tag">the &ldquo;Mac mini&rdquo; setup</div><br><b>Always-on home host + Remote Control</b><p style="margin:6px 0 0;color:#425049;font-size:14.5px">A Mac mini runs Claude with your real files &amp; logins; your phone drives it from anywhere.</p></div>
+    <div class="card"><div class="tag">the &ldquo;OpenClaw&rdquo; setup</div><br><b>Chat-bridge agent</b><p style="margin:6px 0 0;color:#425049;font-size:14.5px">Text WhatsApp/Slack &rarr; a self-hosted agent with tools does the thing (incl. home control).</p></div>
+  </div>
+
+  <h2>Worked example 1 &mdash; <code>FO</code>, research on demand</h2>
+  <p>You type a one-liner; you get back a thorough doc <i>and</i> a simple page (like this one).</p>
+  <pre><span class="u">you&gt;</span> FO how token usage and costs work
+
+<span class="c"># Claude does deep research, then produces:</span>
+<span class="c">#  1. a Claude Doc  (high-level TL;DR -&gt; low-level detail -&gt; sources)</span>
+<span class="c">#  2. a simple HTML page on your pages repo, with a literal example:</span>
+
+   prompt : "make a tennis pun"
+   output : "Love means nothing in tennis"   <span class="c"># ~6 output tokens</span></pre>
+  <p class="note">A token &asymp; 3&ndash;4 characters of English. The 5 words above are about 6 tokens out; you pay separately for input (your prompt + context) and output (the reply).</p>
+
+  <h2>Worked example 2 &mdash; never lose a session</h2>
+  <p>A <b>hook</b> auto-saves every project session&rsquo;s transcript to one folder. Search it, or paste one into a new chat to pick up where you left off.</p>
+  <pre><span class="u">$</span> grep -ril "darnold" ~/Documents/4_SANDBOX/claude_logs/
+fantasy_football__a99367c6.txt
+
+<span class="c"># open it, or paste it into a fresh session to bootstrap context</span></pre>
+
+  <h2>Worked example 3 &mdash; text your house (the garage trick)</h2>
+  <p>Your friend&rsquo;s &ldquo;WhatsApp opens the garage&rdquo; is just three links in a chain:</p>
+  <div class="flow">
+    <span class="box">WhatsApp msg</span><span class="arrow">&rarr;</span>
+    <span class="box">chat bridge</span><span class="arrow">&rarr;</span>
+    <span class="box">agent (OpenClaw)</span><span class="arrow">&rarr;</span>
+    <span class="box">Home Assistant (MCP)</span><span class="arrow">&rarr;</span>
+    <span class="box">garage opener</span>
+  </div>
+  <p class="note"><b>Footgun warning.</b> This is a remote, natural-language trigger for physical things. Keep tight allow-lists, put real auth in front of it, and gate locks/garage behind a confirmation. Great fun, most risk.</p>
+
+  <h2>Worked example 4 &mdash; a scheduled morning brief</h2>
+  <pre><span class="c"># a cloud task that runs every weekday at 7:00am</span>
+07:00  →  pull calendar + unread inbox + 1 watched topic
+       →  write a one-page brief
+       →  push to your phone</pre>
+
+  <h2>Start here (stop whenever it&rsquo;s enough)</h2>
+  <ol>
+    <li><span class="done">&#10003;</span> Central session logs &mdash; done (search with <code>grep</code>).</li>
+    <li><span class="done">&#10003;</span> <code>FO</code> research workflow &mdash; done (this page is a first run).</li>
+    <li>Install the Claude mobile app; try a cloud session. <i>(~10 min)</i></li>
+    <li>Set up <b>one</b> scheduled job (the morning brief). <i>(~30 min)</i></li>
+    <li>Connect <b>one</b> MCP server that matters (Calendar, GitHub&hellip;). <i>(~30 min)</i></li>
+    <li>Optional: Mac mini + Remote Control for phone-to-real-machine.</li>
+    <li>Optional / advanced: chat-bridge + home control.</li>
+  </ol>
+  <p>For a mostly-hands-off, one-tweak-a-week habit, steps 3&ndash;5 are the real wins. You can skip the home-server and IoT layers entirely.</p>
+
+  <footer>A &ldquo;FO&rdquo; walkthrough &middot; hosted on GitHub Pages &middot; see the companion Claude Doc for full detail &amp; sources.</footer>
+</div>
+</body></html>
