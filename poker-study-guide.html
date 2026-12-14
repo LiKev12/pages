@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en"><head><script src="gate.js"></script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Texas Hold'em — Beginner Study Guide &amp; Roadmap</title>
+<style>
+  :root{
+    --bg:#0f1a14; --panel:#16241c; --panel2:#1c2e24; --ink:#e8f0ea; --muted:#9db3a6;
+    --line:#2a4335; --green:#1f9d57; --green2:#13643a; --gold:#e8c35a; --red:#e8614e;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:16px/1.65 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:40px 22px 80px}
+  header.hero{background:radial-gradient(120% 120% at 50% 0%,#1d5e3b 0%,#0f3a24 55%,#0b2518 100%);
+       border:1px solid var(--line);border-radius:18px;padding:34px 30px;margin-bottom:26px;
+       box-shadow:0 6px 30px #0006}
+  h1{font-size:30px;line-height:1.2;margin:0 0 8px}
+  .hero p{margin:0;color:#cfe6d8}
+  .tag{display:inline-block;background:#0b2518;border:1px solid var(--line);color:var(--gold);
+       font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+       padding:4px 10px;border-radius:999px;margin-bottom:14px}
+  h2{font-size:22px;margin:40px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:17px;margin:24px 0 6px;color:#eaf4ee}
+  p{margin:10px 0}
+  a{color:var(--green)}
+  .muted{color:var(--muted)}
+  code{background:#0b2518;border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+       font:13px ui-monospace,SFMono-Regular,Menlo,monospace;color:#ffe9a8}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0}
+  .callout{background:linear-gradient(180deg,#14402822,#14402808);border-left:4px solid var(--green);
+       border-radius:10px;padding:14px 18px;margin:16px 0}
+  .warn{border-left-color:var(--gold)}
+  .nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+  .nav a{background:#0b2518;border:1px solid var(--line);color:#cfe6d8;text-decoration:none;
+       font-size:13px;padding:6px 11px;border-radius:999px}
+  .nav a:hover{border-color:var(--green);color:#fff}
+
+  /* roadmap */
+  .road{display:grid;gap:12px;margin:16px 0}
+  .step{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;
+       background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .step .n{width:44px;height:44px;border-radius:50%;background:var(--green2);border:1px solid var(--green);
+       display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+  .step b{font-size:16px}
+  .step .goal{color:var(--gold);font-size:13px;font-weight:600;margin-top:4px}
+
+  /* hand rankings */
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--gold);font-size:12.5px;letter-spacing:.03em;text-transform:uppercase}
+  tr:last-child td{border-bottom:0}
+  .cards{font-weight:700;white-space:nowrap;font-size:16px}
+  .s{color:#111;background:#fff;border-radius:3px;padding:1px 4px;margin:0 1px;display:inline-block}
+  .s.r{color:#d11}  /* red suits on white chip */
+  .rank{color:var(--muted);font-variant-numeric:tabular-nums}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:620px){.grid2{grid-template-columns:1fr}}
+  .pos{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);
+       border-radius:10px;padding:10px 12px;margin:8px 0}
+  .pos .badge{font-weight:700;color:#0f1a14;background:var(--gold);border-radius:6px;padding:2px 8px;min-width:46px;text-align:center}
+  ul{margin:10px 0;padding-left:22px}li{margin:5px 0}
+  .ev{background:#0b2518;border:1px dashed var(--green);border-radius:10px;padding:14px 16px;margin:14px 0;font-size:15px}
+  .ev .r{color:var(--gold);font-weight:700}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  .pill{display:inline-block;background:#0b2518;border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:12px;color:#cfe6d8;margin:2px}
+</style></head><body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="tag">6-Max No-Limit Texas Hold'em · Beginner → Simulation</div>
+  <h1>Learning Poker, Rigorously</h1>
+  <p>A from-zero study guide and roadmap — learn the rules and the math, then <b>test every strategy in a simulator</b> before you trust it with real money.</p>
+  <div class="nav">
+    <a href="#why">The plan</a>
+    <a href="#roadmap">Roadmap</a>
+    <a href="#rules">Rules</a>
+    <a href="#rankings">Hand rankings</a>
+    <a href="#position">Position</a>
+    <a href="#starting">Starting hands</a>
+    <a href="#math">The math (EV)</a>
+    <a href="#strategies">Strategies to test</a>
+    <a href="#sim">The simulator</a>
+    <a href="#glossary">Glossary</a>
+    <a href="#sources">Sources</a>
+  </div>
+</header>
+
+<section id="why">
+<h2>The plan (read this first)</h2>
+<p>Poker is a game of <b>incomplete information and long-run math</b>. You never see your opponents' cards, so no single hand tells you whether you played well — you can play perfectly and lose, or play terribly and win. The only honest scorecard is the <b>long run</b>: play a decision thousands of times and see whether it makes or loses chips on average.</p>
+<p>That is exactly what a simulator is for. The goal here is not "memorize moves." It's:</p>
+<div class="callout">
+  <b>Learn the rules → learn the math → encode a strategy as a rule → simulate 100,000+ hands → measure its expected value (EV) → keep what wins, cut what loses.</b>
+</div>
+<p>We'll work in <b>6-max</b> (6 players at the table). It's the most common online format, it plays faster and more aggressively than a full 9-handed table, and the smaller field makes the math and the simulations cleaner to reason about. Everything here transfers to 9-handed later.</p>
+<p>We measure results in <b>big blinds per 100 hands</b> (<code>bb/100</code>) — the standard poker win-rate unit. A solid winning strategy might be <code>+2 to +5 bb/100</code>; the sim's job is to tell us which of our ideas clear that bar with statistical confidence.</p>
+</section>
+
+<section id="roadmap">
+<h2>The learning roadmap</h2>
+<p class="muted">Each phase has one job. Don't rush ahead — the math phases are what make the strategy phases make sense.</p>
+<div class="road">
+  <div class="step"><div class="n">0</div><div>
+    <b>Rules &amp; hand rankings — cold</b>
+    <div class="goal">GOAL: know every hand rank and the flow of a hand without thinking.</div>
+    <p class="muted">You can't make good decisions if you're still working out whether a flush beats a straight. Sections <a href="#rules">Rules</a> + <a href="#rankings">Rankings</a>.</p>
+  </div></div>
+  <div class="step"><div class="n">1</div><div>
+    <b>Position &amp; starting hands</b>
+    <div class="goal">GOAL: understand why where you sit matters more than most beginners think, and open a tight, sensible range.</div>
+    <p class="muted">The single biggest beginner leak is playing too many hands from bad positions. Sections <a href="#position">Position</a> + <a href="#starting">Starting hands</a>.</p>
+  </div></div>
+  <div class="step"><div class="n">2</div><div>
+    <b>The math: outs, pot odds, equity, EV</b>
+    <div class="goal">GOAL: compute whether a call or bet is profitable, on paper, in seconds.</div>
+    <p class="muted">This is the heart of everything. Once EV clicks, strategy stops being folklore. Section <a href="#math">The math</a>.</p>
+  </div></div>
+  <div class="step"><div class="n">3</div><div>
+    <b>Postflop basics &amp; board texture</b>
+    <div class="goal">GOAL: continuation bets, reading wet vs dry boards, playing draws.</div>
+    <p class="muted">Covered in <a href="#strategies">Strategies to test</a> — these are the first things we'll put in the simulator.</p>
+  </div></div>
+  <div class="step"><div class="n">4</div><div>
+    <b>Think in ranges, not hands</b>
+    <div class="goal">GOAL: stop guessing "what one hand do they have" and start asking "what set of hands would play this way."</div>
+  </div></div>
+  <div class="step"><div class="n">5</div><div>
+    <b>Build &amp; run the simulator</b>
+    <div class="goal">GOAL: a 6-max engine + strategy "bots" + EV measurement with confidence intervals.</div>
+    <p class="muted">Design in <a href="#sim">The simulator</a>. This is the next thing we build in this repo.</p>
+  </div></div>
+  <div class="step"><div class="n">6</div><div>
+    <b>Test, compare, iterate</b>
+    <div class="goal">GOAL: run strategies head-to-head, find leaks, keep only what's provably +EV.</div>
+  </div></div>
+</div>
+</section>
+
+<section id="rules">
+<h2>Rules of Texas Hold'em (the 60-second version)</h2>
+<p>Each player is dealt <b>2 private cards</b> ("hole cards"). Over four betting rounds, <b>5 community cards</b> are revealed in the middle. You make your best <b>5-card hand</b> out of the 7 total (your 2 + the 5 shared). You can use both, one, or none of your hole cards.</p>
+
+<h3>The blinds &amp; the button</h3>
+<p>There are no antes in standard No-Limit Hold'em; action is seeded by two forced bets. A <b>dealer button</b> rotates one seat clockwise each hand. The player left of the button posts the <b>small blind (SB)</b>, the next player posts the <b>big blind (BB)</b>. The big blind is the table's base betting unit (e.g. a "$1/$2" game has a $1 SB and $2 BB). "No-Limit" means at any point you can bet anything from a minimum raise up to <b>all your chips (all-in)</b>.</p>
+
+<h3>The four betting rounds</h3>
+<table>
+  <tr><th>Round</th><th>Community cards</th><th>What happens</th></tr>
+  <tr><td><b>Preflop</b></td><td>none yet</td><td>Everyone has 2 hole cards. Action starts left of the big blind. You fold, call, or raise.</td></tr>
+  <tr><td><b>Flop</b></td><td>3 cards dealt</td><td>First shared cards hit the board. New betting round, starting left of the button.</td></tr>
+  <tr><td><b>Turn</b></td><td>+1 card (4 total)</td><td>Another betting round.</td></tr>
+  <tr><td><b>River</b></td><td>+1 card (5 total)</td><td>Final betting round.</td></tr>
+  <tr><td><b>Showdown</b></td><td>—</td><td>If 2+ players remain after the river, cards are shown; best 5-card hand wins the pot.</td></tr>
+</table>
+<p>On each round your options are: <b>check</b> (pass, if no one has bet), <b>bet/raise</b>, <b>call</b> (match the current bet), or <b>fold</b> (give up the hand). If everyone folds to one player at any point, that player wins the pot immediately — no cards shown.</p>
+<div class="callout warn"><b>Beginner reality check:</b> most hands are won <i>without</i> a showdown. A huge part of poker is representing strength and getting opponents to fold — not just having the best cards.</div>
+</section>
+
+<section id="rankings">
+<h2>Hand rankings (best → worst)</h2>
+<p>Memorize this order. Suits have no rank (a spade flush doesn't beat a heart flush of the same height). When two players have the same category, the higher cards decide; identical hands split the pot.</p>
+<table>
+  <tr><th class="rank">#</th><th>Hand</th><th>Example</th><th>What it is</th></tr>
+  <tr><td class="rank">1</td><td><b>Royal Flush</b></td><td class="cards"><span class="s">A♠</span><span class="s">K♠</span><span class="s">Q♠</span><span class="s">J♠</span><span class="s">10♠</span></td><td>A-high straight flush. The nuts, period.</td></tr>
+  <tr><td class="rank">2</td><td><b>Straight Flush</b></td><td class="cards"><span class="s r">8♥</span><span class="s r">7♥</span><span class="s r">6♥</span><span class="s r">5♥</span><span class="s r">4♥</span></td><td>Five in a row, all one suit.</td></tr>
+  <tr><td class="rank">3</td><td><b>Four of a Kind</b> (quads)</td><td class="cards"><span class="s">9♠</span><span class="s r">9♥</span><span class="s r">9♦</span><span class="s">9♣</span><span class="s">K♠</span></td><td>All four of one rank.</td></tr>
+  <tr><td class="rank">4</td><td><b>Full House</b></td><td class="cards"><span class="s">Q♠</span><span class="s r">Q♥</span><span class="s">Q♣</span><span class="s r">7♦</span><span class="s">7♠</span></td><td>Three of a kind + a pair.</td></tr>
+  <tr><td class="rank">5</td><td><b>Flush</b></td><td class="cards"><span class="s r">A♦</span><span class="s r">J♦</span><span class="s r">8♦</span><span class="s r">5♦</span><span class="s r">2♦</span></td><td>Five of one suit, not in sequence.</td></tr>
+  <tr><td class="rank">6</td><td><b>Straight</b></td><td class="cards"><span class="s">9♠</span><span class="s r">8♦</span><span class="s r">7♥</span><span class="s">6♣</span><span class="s">5♠</span></td><td>Five in a row, mixed suits. (Ace can be high or low: A-2-3-4-5 is the lowest.)</td></tr>
+  <tr><td class="rank">7</td><td><b>Three of a Kind</b> (trips/set)</td><td class="cards"><span class="s">5♠</span><span class="s r">5♥</span><span class="s r">5♦</span><span class="s">K♠</span><span class="s r">9♦</span></td><td>Three of one rank.</td></tr>
+  <tr><td class="rank">8</td><td><b>Two Pair</b></td><td class="cards"><span class="s">A♠</span><span class="s r">A♦</span><span class="s">8♣</span><span class="s r">8♥</span><span class="s">K♠</span></td><td>Two different pairs.</td></tr>
+  <tr><td class="rank">9</td><td><b>One Pair</b></td><td class="cards"><span class="s">10♠</span><span class="s r">10♥</span><span class="s">A♠</span><span class="s r">7♦</span><span class="s">3♣</span></td><td>One matched pair. Very common.</td></tr>
+  <tr><td class="rank">10</td><td><b>High Card</b></td><td class="cards"><span class="s">A♠</span><span class="s r">J♦</span><span class="s">9♥</span><span class="s">6♣</span><span class="s">3♠</span></td><td>Nothing connects — your highest card plays.</td></tr>
+</table>
+<div class="callout"><b>Kickers matter.</b> If you and an opponent both have one pair of Kings, the next-highest unpaired card (the "kicker") breaks the tie. This is why <span class="cards"><span class="s">A</span><span class="s">K</span></span> beats <span class="cards"><span class="s">K</span><span class="s">Q</span></span> when the board pairs a King — same pair, better kicker.</div>
+</section>
+
+<section id="position">
+<h2>Position: the free edge beginners ignore</h2>
+<p>Acting <b>last</b> is a massive advantage: you see what everyone else does before you decide. "In position" (IP) = you act after your opponent on every postflop street. "Out of position" (OOP) = you act first, blind to their choice. The same hand is worth meaningfully more in position.</p>
+<p>The 6 seats, in order of how late you act <b>after the flop</b> (later = better):</p>
+<div class="grid2">
+  <div>
+    <div class="pos"><span class="badge">UTG</span><div><b>Under the Gun</b> — acts first preflop. Earliest, tightest. Play only strong hands.</div></div>
+    <div class="pos"><span class="badge">HJ</span><div><b>Hijack</b> — middle position. Open a bit wider than UTG.</div></div>
+    <div class="pos"><span class="badge">CO</span><div><b>Cutoff</b> — one before the button. Wide, aggressive.</div></div>
+  </div>
+  <div>
+    <div class="pos"><span class="badge">BTN</span><div><b>Button</b> — the best seat. Acts last postflop every round. Widest range.</div></div>
+    <div class="pos"><span class="badge">SB</span><div><b>Small Blind</b> — posts ½ BB, but acts first postflop. Tricky, usually losing seat.</div></div>
+    <div class="pos"><span class="badge">BB</span><div><b>Big Blind</b> — already has 1 BB invested, so defends wider, but OOP postflop.</div></div>
+  </div>
+</div>
+<div class="callout"><b>The one-liner:</b> raise more hands the later you sit, far fewer the earlier you sit. A hand like <span class="cards"><span class="s">A</span><span class="s">9</span></span> is a clear fold UTG and a clear raise on the button. This is the first thing our simulator should prove to us.</div>
+</section>
+
+<section id="starting">
+<h2>Starting hands &amp; why you should raise, not limp</h2>
+<p>There are <b>169 distinct starting hands</b> (13 pocket pairs, 78 suited combos, 78 offsuit combos). Notation: <code>AKs</code> = ace-king suited, <code>AKo</code> = offsuit, <code>88</code> = pocket eights.</p>
+<h3>A simple beginner tier list</h3>
+<table>
+  <tr><th>Tier</th><th>Hands</th><th>Plan</th></tr>
+  <tr><td><b>Premium</b></td><td><code>AA KK QQ JJ AKs AKo</code></td><td>Raise &amp; re-raise from any position.</td></tr>
+  <tr><td><b>Strong</b></td><td><code>TT 99 AQs AQo AJs KQs</code></td><td>Raise from most positions.</td></tr>
+  <tr><td><b>Playable</b></td><td><code>77–22, ATs, KJs, QJs, JTs, suited aces, suited connectors</code></td><td>Raise late; often fold early.</td></tr>
+  <tr><td><b>Trash</b></td><td>most offsuit disconnected junk (<code>J4o, 92o…</code>)</td><td>Fold. The discipline to fold these is a skill.</td></tr>
+</table>
+<div class="callout warn"><b>Don't limp (just calling the big blind).</b> Raising when you enter a pot ("open-raising") does three things calling can't: it wins the blinds uncontested sometimes, it builds a pot when you have an edge, and it takes the betting lead. Beginners who limp a lot bleed chips. "Raise or fold" is a great training-wheel rule — and an easy one to test in the sim.</div>
+<p>Rough <b>open-raising frequency</b> by seat (how often you should enter): UTG ~15% of hands, HJ ~19%, CO ~27%, BTN ~45%, SB ~35% (raise-only). These are the ranges we'll hard-code as our first "TAG" (tight-aggressive) bot.</p>
+</section>
+
+<section id="math">
+<h2>The math that runs everything: outs, pot odds, EV</h2>
+<p>This is the phase that turns poker from vibes into arithmetic. Three linked ideas:</p>
+
+<h3>1. Outs — cards that improve you</h3>
+<p>An <b>out</b> is any unseen card that makes your hand the likely winner. Example: you hold <span class="cards"><span class="s r">A♥</span><span class="s r">K♥</span></span> and the flop is <span class="cards"><span class="s r">9♥</span><span class="s r">4♥</span><span class="s">2♠</span></span>. You have four hearts → any of the remaining <b>9 hearts</b> completes a flush. You have <b>9 outs</b>.</p>
+
+<h3>2. The Rule of 2 and 4 — turn outs into a %</h3>
+<p>A fast mental estimate of your chance to hit:</p>
+<ul>
+  <li><b>On the flop, ×4</b> (two cards still to come): 9 outs ≈ <code>9 × 4 = 36%</code> to make the flush by the river.</li>
+  <li><b>On the turn, ×2</b> (one card to come): 9 outs ≈ <code>9 × 2 = 18%</code>.</li>
+</ul>
+<p class="muted">(The exact flop-to-river number for 9 outs is ~35%, so the rule is close enough for live decisions. Our simulator will compute exact equities by enumeration.)</p>
+
+<h3>3. Pot odds — the price you're being offered</h3>
+<p>Pot odds compare the <b>cost to call</b> against the <b>total you could win</b>. Convert to the minimum equity you need:</p>
+<div class="ev">
+  Pot is <b>$100</b>. Opponent bets <b>$50</b>. To call you put in $50 to win the $150 that's now out there.<br>
+  Equity needed = <span class="r">call ÷ (pot after your call)</span> = <code>50 ÷ (150 + 50) = 50 ÷ 200 = 25%</code>.
+</div>
+
+<h3>Putting it together: is the call +EV?</h3>
+<div class="ev">
+  You have the <b>9-out flush draw on the flop ≈ 36% equity</b>. You're being asked to call needing only <b>25%</b>.<br>
+  <span class="r">36% &gt; 25% → the call is profitable (+EV).</span> Over many repetitions it makes money, even though you'll miss ~64% of the time.
+</div>
+<p><b>Expected Value (EV)</b> is the average chips a decision wins or loses if you made it infinitely many times. The whole game is choosing the higher-EV option at every turn. The catch: you rarely <i>know</i> your exact equity at the table because you don't know their cards — you estimate it against their likely <b>range</b>. That estimation is the skill, and the simulator is how we check our estimates against ground truth.</p>
+<div class="callout"><b>Why simulate instead of just doing the algebra?</b> Real EV depends on future streets, opponents' tendencies, position, and stack sizes — too many branches to solve by hand. A Monte Carlo sim deals the hand out thousands of times and just <i>measures</i> the average result. That's the whole pitch.</div>
+</section>
+
+<section id="strategies">
+<h2>Strategies worth testing (before you trust them live)</h2>
+<p>These are well-known, widely-taught ideas. The point of this project is that you won't take them on faith — each becomes a toggle in the simulator and we measure its bb/100 impact.</p>
+<div class="grid2">
+  <div class="panel"><b>1. Tight-aggressive (TAG) preflop ranges</b><br><span class="muted">Open-raise only the position-based ranges above; fold the rest. The baseline "good" strategy.</span></div>
+  <div class="panel"><b>2. Raise-or-fold (never limp)</b><br><span class="muted">Test the dollar cost of limping by comparing a limping bot to a raising bot.</span></div>
+  <div class="panel"><b>3. Position-based stealing</b><br><span class="muted">Open very wide on the button/CO to steal blinds. Measure how much the button seat is worth.</span></div>
+  <div class="panel"><b>4. 3-betting (re-raising preflop)</b><br><span class="muted">Re-raise premiums for value + some bluffs. Compare a "flat-call everything" bot vs a 3-betting bot.</span></div>
+  <div class="panel"><b>5. Continuation betting (c-bet)</b><br><span class="muted">The preflop raiser bets the flop. Test c-bet frequency and sizing on dry vs wet boards.</span></div>
+  <div class="panel"><b>6. Pot-odds-correct drawing</b><br><span class="muted">Only chase draws when equity &gt; price. Compare against a "chase everything" station.</span></div>
+  <div class="panel"><b>7. Bet sizing</b><br><span class="muted">⅓ pot vs ½ pot vs ¾ pot vs pot. Find what maximizes EV against calling-station bots.</span></div>
+  <div class="panel"><b>8. Bankroll / variance</b><br><span class="muted">Even a +EV strategy swings. Measure the standard deviation and risk of ruin, not just the mean.</span></div>
+</div>
+</section>
+
+<section id="sim">
+<h2>The simulator — what we'll build in this repo</h2>
+<p>A 6-max No-Limit Hold'em engine where each seat is a <b>strategy (a "bot") = a function from game-state to an action</b>. Run many hands, log every chip, report win-rates with confidence intervals.</p>
+
+<h3>Core pieces</h3>
+<ol>
+  <li><b>Card + hand evaluator</b> — represent 52 cards; score any 7-card hand into a comparable number. (Use a fast library or a lookup-table evaluator so we can run millions of hands.)</li>
+  <li><b>Table/dealer engine</b> — rotate the button, post blinds, deal, run the 4 betting rounds, award the pot (including split pots and side pots for all-ins).</li>
+  <li><b>Strategy interface</b> — <code>act(state) → fold | call | raise(amount)</code>. Swap bots in and out per seat.</li>
+  <li><b>Equity calculator</b> — Monte Carlo or full enumeration of remaining cards, to compute exact win% for a hand vs a range. This is our "ground truth" to check pot-odds decisions.</li>
+  <li><b>Measurement harness</b> — play N hands (e.g. 1,000,000), track each bot's <code>bb/100</code>, and compute a confidence interval so we know a result is real and not noise.</li>
+</ol>
+
+<h3>How we'll measure (and trust) a result</h3>
+<div class="callout"><b>Variance is large.</b> Over a few hundred hands, even a losing strategy can look like a winner. So we run <b>hundreds of thousands to millions</b> of hands and report <code>bb/100 ± a 95% confidence interval</code>. A strategy "wins" only when its interval is clearly above a rival's. To cut noise we can also reuse the same dealt boards across competing strategies (variance reduction).</div>
+
+<h3>Suggested first experiment</h3>
+<p>Seat <b>one TAG bot</b> against <b>five loose-passive "calling stations"</b> (bots that limp and call too much, like typical beginners). Run 1,000,000 hands. Hypothesis: the TAG bot prints money. If our engine is correct, it should — and that's our proof that disciplined, position-aware, raise-or-fold poker is genuinely +EV before you ever risk a real dollar.</p>
+<div class="callout warn"><b>Scope note:</b> a full game-theory-optimal (GTO) solver is a big research project. We don't need one. We need a correct dealer, honest EV measurement, and the ability to pit human-readable strategies against each other. That's enough to answer "should I raise this preflop?" with data.</div>
+</section>
+
+<section id="glossary">
+<h2>Mini-glossary</h2>
+<p>
+<span class="pill">Hole cards — your 2 private cards</span>
+<span class="pill">Board — the 5 shared cards</span>
+<span class="pill">Preflop/Flop/Turn/River — the 4 streets</span>
+<span class="pill">Blinds (SB/BB) — forced bets</span>
+<span class="pill">Button (BTN) — dealer seat, acts last</span>
+<span class="pill">IP/OOP — in / out of position</span>
+<span class="pill">Open-raise — first to raise into a pot</span>
+<span class="pill">3-bet — re-raise a raise</span>
+<span class="pill">C-bet — continuation bet on the flop</span>
+<span class="pill">Outs — cards that improve you</span>
+<span class="pill">Equity — your % chance to win</span>
+<span class="pill">Pot odds — price of a call vs pot</span>
+<span class="pill">EV — expected value, long-run average</span>
+<span class="pill">Range — the set of hands someone could hold</span>
+<span class="pill">Nuts — the best possible hand</span>
+<span class="pill">TAG — tight-aggressive style</span>
+<span class="pill">Station — a player who calls too much</span>
+<span class="pill">bb/100 — big blinds won per 100 hands</span>
+<span class="pill">Variance — the swings around your average</span>
+</p>
+</section>
+
+<section id="sources">
+<h2>Sources &amp; where to go deeper</h2>
+<p>Standard, well-established references for rules, hand rankings, and strategy. All free to read:</p>
+<ul>
+  <li><b>PokerNews — Hand Rankings &amp; Rules</b> — clear canonical reference for the rules and the ranking order.</li>
+  <li><b>Upswing Poker</b> — beginner strategy, preflop charts, position, 3-betting and c-betting fundamentals.</li>
+  <li><b>The Theory of Poker</b> by David Sklansky — the classic on EV thinking and the "fundamental theorem of poker."</li>
+  <li><b>Modern Poker Theory</b> by Michael Acevedo — range-based, math-first modern approach (more advanced).</li>
+  <li><b>treys / deuces / PokerKit (Python)</b> — open-source hand evaluators &amp; a full poker engine; good foundations for our simulator.</li>
+</ul>
+<footer>
+  Study guide · 6-max No-Limit Texas Hold'em · built for Kevin's poker-simulation project.<br>
+  Educational material on a game of skill and chance — nothing here is gambling or financial advice. As of December 2026.
+</footer>
+</section>
+
+</div>
+</body></html>
