@@ -63,6 +63,30 @@
   ul{margin:10px 0;padding-left:22px}li{margin:5px 0}
   .ev{background:#0b2518;border:1px dashed var(--green);border-radius:10px;padding:14px 16px;margin:14px 0;font-size:15px}
   .ev .r{color:var(--gold);font-weight:700}
+  /* diagrams */
+  figure{margin:18px 0}
+  figcaption{color:var(--muted);font-size:13px;margin-top:10px;text-align:center}
+  .diagram{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 16px}
+  .diagram svg{display:block;width:100%;height:auto;max-width:640px;margin:0 auto}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:12px;font-size:12.5px;color:#cfe6d8}
+  .legend i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+  /* horizontal bars */
+  .bars{max-width:560px;margin:4px auto 0}
+  .barrow{display:grid;grid-template-columns:116px 1fr;gap:10px;align-items:center;margin:8px 0}
+  .barrow .pl{color:#cfe6d8;font-weight:700;font-size:13px;text-align:right}
+  .barrow .pl .q{color:var(--gold)}
+  .track{background:#0b2518;border:1px solid var(--line);border-radius:7px;height:24px}
+  .fill{height:100%;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;
+        padding-right:9px;color:#eaf4ee;font-size:12px;font-weight:700;min-width:34px;white-space:nowrap}
+  .fill.g{background:linear-gradient(90deg,#0e7a43,#2aa15c)}
+  .fill.gold{background:linear-gradient(90deg,#9a7d23,#caa63e);color:#1a1405}
+  /* 13x13 starting-hand grid */
+  .rangegrid{display:grid;grid-template-columns:18px repeat(13,1fr);gap:2px;max-width:560px;margin:2px auto 0}
+  .rangegrid div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+        font:700 9px ui-monospace,Menlo,monospace;border-radius:3px}
+  .rangegrid .hdr{color:var(--muted);background:transparent}
+  .t3{background:#0e7a43;color:#eaf4ee}.t2{background:#2aa15c;color:#eaf4ee}
+  .t1{background:#8fd1a9;color:#0c1711}.t0{background:#15241c;color:#3c5044}
   footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
   .pill{display:inline-block;background:#0b2518;border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:12px;color:#cfe6d8;margin:2px}
 </style></head><body>
@@ -149,6 +173,66 @@
 <p>There are no antes in standard No-Limit Hold'em; action is seeded by two forced bets. A <b>dealer button</b> rotates one seat clockwise each hand. The player left of the button posts the <b>small blind (SB)</b>, the next player posts the <b>big blind (BB)</b>. The big blind is the table's base betting unit (e.g. a "$1/$2" game has a $1 SB and $2 BB). "No-Limit" means at any point you can bet anything from a minimum raise up to <b>all your chips (all-in)</b>.</p>
 
 <h3>The four betting rounds</h3>
+<figure><div class="diagram">
+<svg viewBox="0 0 640 176" role="img" aria-label="Flow of a hand: preflop with 2 hole cards, then the flop reveals 3 community cards, the turn a 4th, the river a 5th, then showdown.">
+  <defs>
+    <marker id="ar" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 Z" fill="#5f8f74"/></marker>
+  </defs>
+  <!-- nodes -->
+  <g font-family="Inter,system-ui,sans-serif">
+    <!-- generic node backgrounds -->
+    <g>
+      <rect x="8"   y="30" width="112" height="112" rx="12" fill="#13261b" stroke="#2a4335"/>
+      <rect x="138" y="30" width="112" height="112" rx="12" fill="#13261b" stroke="#2a4335"/>
+      <rect x="268" y="30" width="112" height="112" rx="12" fill="#13261b" stroke="#2a4335"/>
+      <rect x="398" y="30" width="112" height="112" rx="12" fill="#13261b" stroke="#2a4335"/>
+      <rect x="528" y="30" width="104" height="112" rx="12" fill="#13261b" stroke="#2a4335"/>
+    </g>
+    <!-- arrows -->
+    <line x1="120" y1="86" x2="137" y2="86" stroke="#5f8f74" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="250" y1="86" x2="267" y2="86" stroke="#5f8f74" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="380" y1="86" x2="397" y2="86" stroke="#5f8f74" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="510" y1="86" x2="527" y2="86" stroke="#5f8f74" stroke-width="2" marker-end="url(#ar)"/>
+    <!-- titles -->
+    <text x="64"  y="50" text-anchor="middle" fill="#e8c35a" font-size="13" font-weight="700">PREFLOP</text>
+    <text x="194" y="50" text-anchor="middle" fill="#e8c35a" font-size="13" font-weight="700">FLOP</text>
+    <text x="324" y="50" text-anchor="middle" fill="#e8c35a" font-size="13" font-weight="700">TURN</text>
+    <text x="454" y="50" text-anchor="middle" fill="#e8c35a" font-size="13" font-weight="700">RIVER</text>
+    <text x="580" y="50" text-anchor="middle" fill="#e8c35a" font-size="13" font-weight="700">SHOWDOWN</text>
+    <!-- preflop: 2 face-down hole cards -->
+    <g>
+      <rect x="47" y="64" width="14" height="20" rx="2" fill="#1f4a8a" stroke="#3b6bb0"/>
+      <rect x="65" y="64" width="14" height="20" rx="2" fill="#1f4a8a" stroke="#3b6bb0"/>
+      <text x="64" y="104" text-anchor="middle" fill="#9db3a6" font-size="10">2 hole cards</text>
+      <text x="64" y="118" text-anchor="middle" fill="#9db3a6" font-size="10">(each player)</text>
+      <text x="64" y="134" text-anchor="middle" fill="#cfe6d8" font-size="10">0 on board</text>
+    </g>
+    <!-- flop: 3 white -->
+    <g fill="#fff" stroke="#cbd5cc">
+      <rect x="172" y="64" width="14" height="20" rx="2"/><rect x="187" y="64" width="14" height="20" rx="2"/><rect x="202" y="64" width="14" height="20" rx="2"/>
+    </g>
+    <text x="194" y="104" text-anchor="middle" fill="#cfe6d8" font-size="10">+3 shared</text>
+    <text x="194" y="120" text-anchor="middle" fill="#9db3a6" font-size="10">3 on board</text>
+    <!-- turn: 4 white -->
+    <g fill="#fff" stroke="#cbd5cc">
+      <rect x="291" y="64" width="12" height="18" rx="2"/><rect x="304" y="64" width="12" height="18" rx="2"/><rect x="317" y="64" width="12" height="18" rx="2"/><rect x="330" y="64" width="12" height="18" rx="2"/>
+    </g>
+    <text x="324" y="104" text-anchor="middle" fill="#cfe6d8" font-size="10">+1 card</text>
+    <text x="324" y="120" text-anchor="middle" fill="#9db3a6" font-size="10">4 on board</text>
+    <!-- river: 5 white -->
+    <g fill="#fff" stroke="#cbd5cc">
+      <rect x="415" y="64" width="12" height="18" rx="2"/><rect x="428" y="64" width="12" height="18" rx="2"/><rect x="441" y="64" width="12" height="18" rx="2"/><rect x="454" y="64" width="12" height="18" rx="2"/><rect x="467" y="64" width="12" height="18" rx="2"/>
+    </g>
+    <text x="454" y="104" text-anchor="middle" fill="#cfe6d8" font-size="10">+1 card</text>
+    <text x="454" y="120" text-anchor="middle" fill="#9db3a6" font-size="10">5 on board</text>
+    <!-- showdown -->
+    <text x="580" y="82" text-anchor="middle" font-size="22">🏆</text>
+    <text x="580" y="106" text-anchor="middle" fill="#cfe6d8" font-size="10">best 5-card</text>
+    <text x="580" y="120" text-anchor="middle" fill="#cfe6d8" font-size="10">hand wins</text>
+  </g>
+</svg>
+</div><figcaption>One hand, start to finish — a betting round happens at each stage. Most hands end before showdown when everyone folds to one player.</figcaption></figure>
 <table>
   <tr><th>Round</th><th>Community cards</th><th>What happens</th></tr>
   <tr><td><b>Preflop</b></td><td>none yet</td><td>Everyone has 2 hole cards. Action starts left of the big blind. You fold, call, or raise.</td></tr>
@@ -183,6 +267,55 @@
 <section id="position">
 <h2>Position: the free edge beginners ignore</h2>
 <p>Acting <b>last</b> is a massive advantage: you see what everyone else does before you decide. "In position" (IP) = you act after your opponent on every postflop street. "Out of position" (OOP) = you act first, blind to their choice. The same hand is worth meaningfully more in position.</p>
+<figure><div class="diagram">
+<svg viewBox="0 0 640 380" role="img" aria-label="A 6-max poker table showing the six seats UTG, HJ, CO, BTN, SB and BB around the table, the dealer button, and the preflop action order from UTG to BB.">
+  <defs>
+    <radialGradient id="felt" cx="50%" cy="42%" r="70%">
+      <stop offset="0%" stop-color="#1d6b43"/><stop offset="100%" stop-color="#0d3c25"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="320" cy="190" rx="216" ry="126" fill="url(#felt)" stroke="#caa63e" stroke-width="3"/>
+  <ellipse cx="320" cy="190" rx="196" ry="108" fill="none" stroke="#2f7a54" stroke-width="1.5"/>
+  <text x="320" y="178" text-anchor="middle" fill="#bfe3cd" font-size="13" font-weight="700" letter-spacing="1" font-family="Inter,sans-serif">6-MAX TABLE</text>
+  <text x="320" y="200" text-anchor="middle" fill="#7fae92" font-size="11" font-family="Inter,sans-serif">action moves clockwise &#8635;</text>
+  <!-- dealer button -->
+  <circle cx="424" cy="236" r="14" fill="#fff" stroke="#caa63e" stroke-width="1.5"/>
+  <text x="424" y="241" text-anchor="middle" fill="#13261b" font-size="13" font-weight="800" font-family="Inter,sans-serif">D</text>
+  <g font-family="Inter,sans-serif">
+    <!-- seat template: box + position + role + order badge -->
+    <!-- UTG -->
+    <g><rect x="122" y="71" width="92" height="52" rx="10" fill="#13261b" stroke="#2a4335"/>
+      <text x="168" y="95" text-anchor="middle" fill="#e8c35a" font-size="15" font-weight="800">UTG</text>
+      <text x="168" y="112" text-anchor="middle" fill="#9db3a6" font-size="10">first to act</text>
+      <circle cx="128" cy="77" r="11" fill="#0e7a43"/><text x="128" y="81" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">1</text></g>
+    <!-- HJ -->
+    <g><rect x="274" y="49" width="92" height="52" rx="10" fill="#13261b" stroke="#2a4335"/>
+      <text x="320" y="73" text-anchor="middle" fill="#e8c35a" font-size="15" font-weight="800">HJ</text>
+      <text x="320" y="90" text-anchor="middle" fill="#9db3a6" font-size="10">middle</text>
+      <circle cx="280" cy="55" r="11" fill="#0e7a43"/><text x="280" y="59" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">2</text></g>
+    <!-- CO -->
+    <g><rect x="426" y="71" width="92" height="52" rx="10" fill="#13261b" stroke="#2a4335"/>
+      <text x="472" y="95" text-anchor="middle" fill="#e8c35a" font-size="15" font-weight="800">CO</text>
+      <text x="472" y="112" text-anchor="middle" fill="#9db3a6" font-size="10">cutoff</text>
+      <circle cx="432" cy="77" r="11" fill="#0e7a43"/><text x="432" y="81" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">3</text></g>
+    <!-- BTN -->
+    <g><rect x="450" y="242" width="92" height="52" rx="10" fill="#17351f" stroke="#caa63e" stroke-width="1.5"/>
+      <text x="496" y="266" text-anchor="middle" fill="#e8c35a" font-size="15" font-weight="800">BTN &#9733;</text>
+      <text x="496" y="283" text-anchor="middle" fill="#bfe3cd" font-size="10">acts last</text>
+      <circle cx="456" cy="248" r="11" fill="#0e7a43"/><text x="456" y="252" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">4</text></g>
+    <!-- SB -->
+    <g><rect x="274" y="282" width="92" height="52" rx="10" fill="#13261b" stroke="#2a4335"/>
+      <text x="320" y="306" text-anchor="middle" fill="#e8c35a" font-size="15" font-weight="800">SB</text>
+      <text x="320" y="323" text-anchor="middle" fill="#9db3a6" font-size="10">posts &#189; BB</text>
+      <circle cx="280" cy="288" r="11" fill="#0e7a43"/><text x="280" y="292" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">5</text></g>
+    <!-- BB -->
+    <g><rect x="98" y="242" width="92" height="52" rx="10" fill="#13261b" stroke="#2a4335"/>
+      <text x="144" y="266" text-anchor="middle" fill="#e8c35a" font-size="15" font-weight="800">BB</text>
+      <text x="144" y="283" text-anchor="middle" fill="#9db3a6" font-size="10">posts 1 BB</text>
+      <circle cx="104" cy="248" r="11" fill="#0e7a43"/><text x="104" y="252" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">6</text></g>
+  </g>
+</svg>
+</div><figcaption>Numbered badges = <b>preflop</b> action order (UTG first, blinds last). <b>D</b> = dealer button. After the flop the order flips to start at the SB, so the <b>button (&#9733;) acts last every street</b> — the best seat.</figcaption></figure>
 <p>The 6 seats, in order of how late you act <b>after the flop</b> (later = better):</p>
 <div class="grid2">
   <div>
@@ -225,7 +358,27 @@
   <tr><td><b>Trash</b></td><td>most offsuit disconnected junk (<code>J4o, 92o…</code>)</td><td>Fold. The discipline to fold these is a skill.</td></tr>
 </table>
 <div class="callout warn"><b>Don't limp (just calling the big blind).</b> Raising when you enter a pot ("open-raising") does three things calling can't: it wins the blinds uncontested sometimes, it builds a pot when you have an edge, and it takes the betting lead. Beginners who limp a lot bleed chips. "Raise or fold" is a great training-wheel rule — and an easy one to test in the sim.</div>
-<p>Rough <b>open-raising frequency</b> by seat (how often you should enter): UTG ~15% of hands, HJ ~19%, CO ~27%, BTN ~45%, SB ~35% (raise-only). These are the ranges we'll hard-code as our first "TAG" (tight-aggressive) bot.</p>
+<p>Here's roughly <b>how often you should open-raise</b> from each seat — the trend is the whole point:</p>
+<figure><div class="diagram">
+<div class="bars" aria-label="Open-raise frequency by position: UTG 15%, HJ 19%, CO 27%, BTN 45%, SB 35%">
+  <div class="barrow"><div class="pl">UTG</div><div class="track"><div class="fill g" style="width:30%">15%</div></div></div>
+  <div class="barrow"><div class="pl">HJ</div><div class="track"><div class="fill g" style="width:38%">19%</div></div></div>
+  <div class="barrow"><div class="pl">CO</div><div class="track"><div class="fill g" style="width:54%">27%</div></div></div>
+  <div class="barrow"><div class="pl">BTN&#9733;</div><div class="track"><div class="fill g" style="width:90%">45%</div></div></div>
+  <div class="barrow"><div class="pl">SB</div><div class="track"><div class="fill gold" style="width:70%">35%</div></div></div>
+</div>
+</div><figcaption>Share of all 169 hands you open-raise, by seat. Wider the later you sit; the SB (gold) is a special raise-only blind. These become our first <b>TAG</b> bot's ranges.</figcaption></figure>
+
+<p>And here is <b>which</b> hands — the chart every poker player reads, the <b>13×13 grid</b>:</p>
+<figure><div class="diagram">
+<div class="rangegrid" id="rangegrid" aria-label="13 by 13 starting-hand grid colored by how often the hand is played"></div>
+<div class="legend">
+  <span><i style="background:#0e7a43"></i>Raise any position</span>
+  <span><i style="background:#2aa15c"></i>Raise mid / late</span>
+  <span><i style="background:#8fd1a9"></i>Button / steal only</span>
+  <span><i style="background:#15241c;border:1px solid #2a4335"></i>Fold</span>
+</div>
+</div><figcaption>Pairs run down the diagonal, <b>suited</b> hands sit above it, <b>offsuit</b> below. Colour = how often the hand is worth playing. See the tight dark core fading to marginal hands you only play late — that shape <i>is</i> the strategy. (Illustrative solid ranges, not position-exact.)</figcaption></figure>
 </section>
 
 <section id="stacks">
@@ -241,6 +394,37 @@
   <li><b>Deep (150bb+):</b> speculative hands go <b>up</b> in value &mdash; small pairs (set-mining), suited connectors, suited aces. When you hit a monster there's a big stack behind to win ("implied odds"), so missing often is fine because the occasional huge pot pays for it.</li>
   <li><b>Short (20&ndash;40bb, common in tournaments):</b> those same hands go <b>down</b> &mdash; not enough chips behind to get paid when you hit. High-card strength and pairs that are happy to get all-in preflop go up. Below ~15bb it collapses into <b>push-or-fold</b> (shove all-in or fold, nothing between).</li>
 </ul>
+<figure><div class="diagram">
+<svg viewBox="0 0 640 230" role="img" aria-label="A deep 150 big-blind chip stack where speculative hands rise in value, versus a short 30 big-blind stack where they fall and below 15 big blinds it becomes push-or-fold.">
+  <g font-family="Inter,sans-serif">
+    <!-- DEEP stack -->
+    <g>
+      <!-- chips: base y=190, 11 chips up -->
+      <ellipse cx="170" cy="190" rx="52" ry="12" fill="#167a43" stroke="#0c5230"/>
+      <ellipse cx="170" cy="177" rx="52" ry="12" fill="#caa63e" stroke="#8a7016"/>
+      <ellipse cx="170" cy="164" rx="52" ry="12" fill="#167a43" stroke="#0c5230"/>
+      <ellipse cx="170" cy="151" rx="52" ry="12" fill="#caa63e" stroke="#8a7016"/>
+      <ellipse cx="170" cy="138" rx="52" ry="12" fill="#167a43" stroke="#0c5230"/>
+      <ellipse cx="170" cy="125" rx="52" ry="12" fill="#caa63e" stroke="#8a7016"/>
+      <ellipse cx="170" cy="112" rx="52" ry="12" fill="#167a43" stroke="#0c5230"/>
+      <ellipse cx="170" cy="99"  rx="52" ry="12" fill="#caa63e" stroke="#8a7016"/>
+      <ellipse cx="170" cy="86"  rx="52" ry="12" fill="#167a43" stroke="#0c5230"/>
+      <ellipse cx="170" cy="73"  rx="52" ry="12" fill="#caa63e" stroke="#8a7016"/>
+      <ellipse cx="170" cy="60"  rx="52" ry="12" fill="#167a43" stroke="#0c5230"/>
+      <text x="170" y="40" text-anchor="middle" fill="#e8c35a" font-size="15" font-weight="800">DEEP &middot; 150bb+</text>
+      <text x="170" y="214" text-anchor="middle" fill="#bfe3cd" font-size="12" font-weight="700">speculative hands &#8593;</text>
+    </g>
+    <!-- SHORT stack -->
+    <g>
+      <ellipse cx="470" cy="190" rx="52" ry="12" fill="#167a43" stroke="#0c5230"/>
+      <ellipse cx="470" cy="177" rx="52" ry="12" fill="#caa63e" stroke="#8a7016"/>
+      <ellipse cx="470" cy="164" rx="52" ry="12" fill="#167a43" stroke="#0c5230"/>
+      <text x="470" y="140" text-anchor="middle" fill="#e8c35a" font-size="15" font-weight="800">SHORT &middot; 20&ndash;40bb</text>
+      <text x="470" y="214" text-anchor="middle" fill="#bfe3cd" font-size="12" font-weight="700">speculative hands &#8595; &middot; &lt;15bb = push/fold</text>
+    </g>
+  </g>
+</svg>
+</div><figcaption>How deep the money is changes which hands are worth playing. <b>Deep</b>: small pairs &amp; suited connectors go up (big implied odds when you hit). <b>Short</b>: they go down &mdash; not enough behind to get paid.</figcaption></figure>
 
 <h3>So &mdash; can you bully people with a bigger stack? Yes, with nuance.</h3>
 <p>This is real and has a name: <b>stack pressure</b>. If you cover someone (out-chip them), you can threaten their <i>entire</i> stack &mdash; every big bet puts <i>their</i> tournament life or buy-in at risk, not yours. Players who fold too much get pushed off hands, so you win pots without the best cards.</p>
@@ -274,6 +458,12 @@
   You have the <b>9-out flush draw on the flop ≈ 36% equity</b>. You're being asked to call needing only <b>25%</b>.<br>
   <span class="r">36% &gt; 25% → the call is profitable (+EV).</span> Over many repetitions it makes money, even though you'll miss ~64% of the time.
 </div>
+<figure><div class="diagram">
+<div class="bars" aria-label="Equity you have, 36 percent, versus equity you need, 25 percent">
+  <div class="barrow"><div class="pl">You <span class="q">have</span></div><div class="track"><div class="fill g" style="width:72%">36% to win</div></div></div>
+  <div class="barrow"><div class="pl">You <span class="q">need</span></div><div class="track"><div class="fill gold" style="width:50%">25% to call</div></div></div>
+</div>
+</div><figcaption><b>Have &gt; Need &rarr; call.</b> Green (your chance to win) beats gold (the price the pot is charging you), so calling prints money long-term. If gold were longer, you'd fold.</figcaption></figure>
 <p><b>Expected Value (EV)</b> is the average chips a decision wins or loses if you made it infinitely many times. The whole game is choosing the higher-EV option at every turn. The catch: you rarely <i>know</i> your exact equity at the table because you don't know their cards — you estimate it against their likely <b>range</b>. That estimation is the skill, and the simulator is how we check our estimates against ground truth.</p>
 <div class="callout"><b>Why simulate instead of just doing the algebra?</b> Real EV depends on future streets, opponents' tendencies, position, and stack sizes — too many branches to solve by hand. A Monte Carlo sim deals the hand out thousands of times and just <i>measures</i> the average result. That's the whole pitch.</div>
 </section>
@@ -295,6 +485,9 @@
   At $1/$2 (big blind = $2) that's a <span class="r">~$400 swing</span> in one direction &mdash; and ~95% of weekends land within <span class="r">&plusmn;$800</span>.<br><br>
   Meanwhile your <i>edge</i>, even at a strong +5 bb/100 over 400 hands, is just <code>+20 bb &asymp; +$40</code>.
 </div>
+<figure><div class="diagram">
+<svg id="evcurve" viewBox="0 0 640 300" role="img" aria-label="Bell curve of weekend outcomes centered near break-even, with a tiny plus-40-dollar skill edge marked against a plus-or-minus 400-dollar one-standard-deviation swing."></svg>
+</div><figcaption>Your likely weekend result (illustrative, from mean&nbsp;+$40 and SD&nbsp;&asymp;&nbsp;$400). The green <b>&plusmn;1&nbsp;SD</b> band alone is ~$400 wide each way; your skill <b>edge</b> (gold line, +$40) is a sliver beside it. That gap is why one trip is mostly luck &mdash; and why the edge only shows up over thousands of hands.</figcaption></figure>
 <p>Read that again: skill edge ~<b>$40</b>, random swing ~<b>$400</b>. Over one trip the result is <b>~90% luck, ~10% skill</b>. You can play flawlessly and lose $500, or play badly and win $500. That isn't a flaw in the plan &mdash; it's what a short sample looks like.</p>
 
 <h3>4. What you <i>can</i> forecast (and control)</h3>
@@ -391,4 +584,75 @@
 </section>
 
 </div>
+<script>
+(function(){
+  var ranks=[14,13,12,11,10,9,8,7,6,5,4,3,2], ch="AKQJT98765432";
+  function cls(i,j){
+    var hi=Math.max(ranks[i],ranks[j]), lo=Math.min(ranks[i],ranks[j]);
+    if(i===j){ return ranks[i]>=7?3:2; }
+    if(i<j){ // suited
+      if(hi===14) return lo>=10?3:2;
+      if(hi===13){ if(lo>=11)return 3; if(lo>=9)return 2; return 1; }
+      if(hi===12){ if(lo===11)return 3; if(lo===10)return 2; return lo>=6?1:0; }
+      if(hi===11){ if(lo>=9)return 2; return lo>=7?1:0; }
+      if(hi===10){ if(lo===9)return 2; return lo===8?1:0; }
+      if(hi===9){ if(lo===8)return 2; return lo===7?1:0; }
+      if(hi===8){ if(lo===7)return 2; return lo===6?1:0; }
+      if(hi===7){ if(lo===6)return 2; return lo===5?1:0; }
+      if(hi===6){ if(lo===5)return 2; return lo===4?1:0; }
+      if(hi===5) return lo===4?2:0;
+      if(hi===4) return lo===3?1:0;
+      return 0;
+    } else { // offsuit
+      if(hi===14){ if(lo>=12)return 3; if(lo>=10)return 2; return 1; }
+      if(hi===13){ if(lo>=11)return 2; return lo>=9?1:0; }
+      if(hi===12){ if(lo===11)return 2; return lo>=9?1:0; }
+      if(hi===11){ if(lo===10)return 2; return lo===9?1:0; }
+      if(hi===10) return lo===9?1:0;
+      if(hi===9)  return lo===8?1:0;
+      return 0;
+    }
+  }
+  var g=document.getElementById('rangegrid');
+  if(g){
+    var h='<div class="hdr"></div>';
+    for(var c=0;c<13;c++) h+='<div class="hdr">'+ch[c]+'</div>';
+    for(var r=0;r<13;r++){
+      h+='<div class="hdr">'+ch[r]+'</div>';
+      for(var k=0;k<13;k++){
+        var lbl = r===k ? ch[r]+ch[r] : (r<k ? ch[r]+ch[k]+'s' : ch[k]+ch[r]+'o');
+        h+='<div class="t'+cls(r,k)+'" title="'+lbl+'">'+lbl+'</div>';
+      }
+    }
+    g.innerHTML=h;
+  }
+  var svg=document.getElementById('evcurve');
+  if(svg){
+    var NS='http://www.w3.org/2000/svg';
+    var x0=40,x1=600,base=238,top=52,mean=40,sd=400,dmin=-900,dmax=900;
+    function X(d){return x0+(d-dmin)/(dmax-dmin)*(x1-x0);}
+    function G(d){return Math.exp(-0.5*Math.pow((d-mean)/sd,2));}
+    function Y(d){return base-G(d)*(base-top);}
+    function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);return e;}
+    function band(lo,hi,fill,op){var p='M '+X(lo)+' '+base;for(var d=lo;d<=hi;d+=8)p+=' L '+X(d)+' '+Y(d);p+=' L '+X(hi)+' '+base+' Z';return el('path',{d:p,fill:fill,'fill-opacity':op});}
+    function txt(x,y,s,fill,size,anchor,wt){var e=el('text',{x:x,y:y,fill:fill,'font-size':size,'text-anchor':anchor||'middle','font-family':'Inter,sans-serif'});if(wt)e.setAttribute('font-weight',wt);e.textContent=s;return e;}
+    svg.appendChild(band(dmin,dmax,'#134028',0.55));
+    svg.appendChild(band(mean-sd,mean+sd,'#1f9d57',0.45));
+    var cp='M';for(var d=dmin;d<=dmax;d+=8)cp+=' '+X(d)+' '+Y(d);
+    svg.appendChild(el('path',{d:cp,fill:'none',stroke:'#2aa15c','stroke-width':2.5}));
+    svg.appendChild(el('line',{x1:x0,y1:base,x2:x1,y2:base,stroke:'#2a4335','stroke-width':1.5}));
+    svg.appendChild(el('line',{x1:X(0),y1:top-8,x2:X(0),y2:base,stroke:'#9db3a6','stroke-width':1,'stroke-dasharray':'3 3'}));
+    svg.appendChild(el('line',{x1:X(mean),y1:Y(mean),x2:X(mean),y2:base,stroke:'#e8c35a','stroke-width':2}));
+    [-800,-400,0,400,800].forEach(function(t){
+      svg.appendChild(el('line',{x1:X(t),y1:base,x2:X(t),y2:base+5,stroke:'#2a4335','stroke-width':1}));
+      svg.appendChild(txt(X(t),base+20,t===0?'$0':(t<0?'−$':'+$')+Math.abs(t),'#9db3a6',11));
+    });
+    svg.appendChild(txt(X(0),top-14,'break-even','#9db3a6',11));
+    svg.appendChild(txt(X(mean)+6,top+4,'edge ≈ +$40','#e8c35a',12,'start',700));
+    svg.appendChild(el('line',{x1:X(mean-sd),y1:base-8,x2:X(mean+sd),y2:base-8,stroke:'#bfe3cd','stroke-width':1}));
+    svg.appendChild(txt(X(mean),base-14,'±1 SD ≈ ±$400  (≈68% of weekends)','#dff0e6',11,'middle',700));
+    svg.appendChild(txt(x1,top+6,'≈95% within ±$800','#7fae92',11,'end'));
+  }
+})();
+</script>
 </body></html>
