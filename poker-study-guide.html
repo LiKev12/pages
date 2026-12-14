@@ -77,9 +77,12 @@
     <a href="#roadmap">Roadmap</a>
     <a href="#rules">Rules</a>
     <a href="#rankings">Hand rankings</a>
+    <a href="#notation">Notation</a>
     <a href="#position">Position</a>
     <a href="#starting">Starting hands</a>
+    <a href="#stacks">Stacks &amp; bullying</a>
     <a href="#math">The math (EV)</a>
+    <a href="#expect">What to expect</a>
     <a href="#strategies">Strategies to test</a>
     <a href="#sim">The simulator</a>
     <a href="#glossary">Glossary</a>
@@ -196,6 +199,20 @@
 <div class="callout"><b>The one-liner:</b> raise more hands the later you sit, far fewer the earlier you sit. A hand like <span class="cards"><span class="s">A</span><span class="s">9</span></span> is a clear fold UTG and a clear raise on the button. This is the first thing our simulator should prove to us.</div>
 </section>
 
+<section id="notation">
+<h2>Reading the notation (KQo, AKs, 88&hellip;)</h2>
+<p>Poker shorthand names a two-card hand by its ranks plus whether the cards share a suit. One rule: <b>write the higher card first</b>. So "queen-king offsuit" is normally written <code>KQo</code> rather than QKo &mdash; but you had the idea exactly right.</p>
+<ul>
+  <li><code>s</code> = <b>suited</b> (both cards the same suit &rarr; can make a flush). <code>AKs</code> = ace-king of one suit.</li>
+  <li><code>o</code> = <b>offsuit</b> (two different suits). <code>AKo</code> = ace-king, mixed suits.</li>
+  <li><b>Pairs</b> are just the rank doubled, no suit tag: <code>88</code> = pocket eights, <code>AA</code> = pocket aces.</li>
+  <li><code>+</code> = "<b>and better</b>." <code>99+</code> = 99, TT, JJ, QQ, KK, AA. <code>ATs+</code> = ATs, AJs, AQs, AKs.</li>
+  <li><b>Broadway</b> = the high cards T, J, Q, K, A. <b>Connectors</b> = adjacent ranks (<code>87</code>); <b>suited connectors</b> like <code>87s</code> are prized because they can make straights <i>and</i> flushes.</li>
+  <li><b>Combos</b> = how many distinct card-pairings make a hand: each pair has 6, each suited hand 4, each offsuit hand 12. (Handy later for counting ranges.)</li>
+</ul>
+<p class="muted">Being suited matters less than beginners think &mdash; it adds only ~2&ndash;4% equity &mdash; but it's a real tiebreaker that tips marginal hands from "fold" to "play."</p>
+</section>
+
 <section id="starting">
 <h2>Starting hands &amp; why you should raise, not limp</h2>
 <p>There are <b>169 distinct starting hands</b> (13 pocket pairs, 78 suited combos, 78 offsuit combos). Notation: <code>AKs</code> = ace-king suited, <code>AKo</code> = offsuit, <code>88</code> = pocket eights.</p>
@@ -209,6 +226,25 @@
 </table>
 <div class="callout warn"><b>Don't limp (just calling the big blind).</b> Raising when you enter a pot ("open-raising") does three things calling can't: it wins the blinds uncontested sometimes, it builds a pot when you have an edge, and it takes the betting lead. Beginners who limp a lot bleed chips. "Raise or fold" is a great training-wheel rule — and an easy one to test in the sim.</div>
 <p>Rough <b>open-raising frequency</b> by seat (how often you should enter): UTG ~15% of hands, HJ ~19%, CO ~27%, BTN ~45%, SB ~35% (raise-only). These are the ranges we'll hard-code as our first "TAG" (tight-aggressive) bot.</p>
+</section>
+
+<section id="stacks">
+<h2>Why your range changes: position <i>and</i> stack depth</h2>
+<p>You named both levers. Which hands are worth playing depends on <b>where you sit</b> (position) and on <b>how deep the money is</b> (stack depth &mdash; the "economy" you were sensing). Here's the why.</p>
+
+<h3>Position &mdash; recap</h3>
+<p>Acting later = more information = you can profitably play more hands. Tight early, wide late. (See <a href="#position">Position</a>.)</p>
+
+<h3>Stack depth &amp; "effective stacks"</h3>
+<p><b>Stack depth</b> is how many big blinds you have in front of you (a $200 stack at $1/$2 is "100bb deep"). What actually matters in a pot is the <b>effective stack</b> &mdash; the <i>smaller</i> of the two stacks, because that's the most you can win or lose against that player.</p>
+<ul>
+  <li><b>Deep (150bb+):</b> speculative hands go <b>up</b> in value &mdash; small pairs (set-mining), suited connectors, suited aces. When you hit a monster there's a big stack behind to win ("implied odds"), so missing often is fine because the occasional huge pot pays for it.</li>
+  <li><b>Short (20&ndash;40bb, common in tournaments):</b> those same hands go <b>down</b> &mdash; not enough chips behind to get paid when you hit. High-card strength and pairs that are happy to get all-in preflop go up. Below ~15bb it collapses into <b>push-or-fold</b> (shove all-in or fold, nothing between).</li>
+</ul>
+
+<h3>So &mdash; can you bully people with a bigger stack? Yes, with nuance.</h3>
+<p>This is real and has a name: <b>stack pressure</b>. If you cover someone (out-chip them), you can threaten their <i>entire</i> stack &mdash; every big bet puts <i>their</i> tournament life or buy-in at risk, not yours. Players who fold too much get pushed off hands, so you win pots without the best cards.</p>
+<div class="callout warn"><b>But bullying is situational, not a cheat code.</b> It works against players who over-fold (and short stacks who can't fight back without risking everything). It <i>backfires</i> against "calling stations" who never fold &mdash; against them you stop bluffing and just bet strong hands for value. In <b>tournaments</b> the pressure is amplified by <b>ICM</b> (surviving has value, so people fold to avoid busting); in <b>cash games</b> chips are just re-buyable money, so the effect is weaker. The simulator can measure exactly how much a big stack is worth against each opponent type.</div>
 </section>
 
 <section id="math">
@@ -240,6 +276,38 @@
 </div>
 <p><b>Expected Value (EV)</b> is the average chips a decision wins or loses if you made it infinitely many times. The whole game is choosing the higher-EV option at every turn. The catch: you rarely <i>know</i> your exact equity at the table because you don't know their cards — you estimate it against their likely <b>range</b>. That estimation is the skill, and the simulator is how we check our estimates against ground truth.</p>
 <div class="callout"><b>Why simulate instead of just doing the algebra?</b> Real EV depends on future streets, opponents' tendencies, position, and stack sizes — too many branches to solve by hand. A Monte Carlo sim deals the hand out thousands of times and just <i>measures</i> the average result. That's the whole pitch.</div>
+</section>
+
+<section id="expect">
+<h2>What to actually expect (EV vs. variance) &mdash; and your Vegas trip</h2>
+<p>This is the most important section for a real trip, so let's be precise. The mindset &mdash; <i>"go in strategic and disciplined, with a rough idea of my expected value"</i> &mdash; is exactly right. But a hope like <i>"buy in for $100, expect to leave with $150&ndash;200"</i> mixes up two different things: your <b>edge</b> (EV) and the <b>variance</b> around it. Over a single trip, variance wins &mdash; by a lot.</p>
+
+<h3>1. EV is a long-run <i>rate</i>, not a per-session payout</h3>
+<p>A good player's edge is small and measured per 100 hands: maybe <code>+2 to +5 bb/100</code>. A disciplined beginner in a soft Vegas $1/$2 game is realistically around <b>break-even</b> at first &mdash; and that's <i>before</i> the <b>rake</b> (the house's cut of each pot) and dealer tips, which quietly eat a few bb/100. A reliable "+50&ndash;100% per trip" return simply doesn't exist; if it did, that player would be the richest person on earth within a year by repeating it.</p>
+
+<h3>2. Live poker is slow, so a trip is a tiny sample</h3>
+<p>Live tables deal only ~<b>25&ndash;30 hands per hour</b>. A big weekend of 15 hours is ~<b>400 hands</b> &mdash; four units of "per 100." Nowhere near enough for your edge to show through the noise.</p>
+
+<h3>3. The math of the swing (the key picture)</h3>
+<p>Standard deviation in 6-max No-Limit is roughly <b>100 bb per 100 hands</b>. Variance accumulates over hands, so over a ~400-hand weekend:</p>
+<div class="ev">
+  Swing (1 standard deviation) = <code>100 bb &times; &radic;(400 &divide; 100) = 100 &times; 2 = 200 bb</code>.<br>
+  At $1/$2 (big blind = $2) that's a <span class="r">~$400 swing</span> in one direction &mdash; and ~95% of weekends land within <span class="r">&plusmn;$800</span>.<br><br>
+  Meanwhile your <i>edge</i>, even at a strong +5 bb/100 over 400 hands, is just <code>+20 bb &asymp; +$40</code>.
+</div>
+<p>Read that again: skill edge ~<b>$40</b>, random swing ~<b>$400</b>. Over one trip the result is <b>~90% luck, ~10% skill</b>. You can play flawlessly and lose $500, or play badly and win $500. That isn't a flaw in the plan &mdash; it's what a short sample looks like.</p>
+
+<h3>4. What you <i>can</i> forecast (and control)</h3>
+<ul>
+  <li><b>The shape of the distribution</b> &mdash; centered near zero (minus rake), wide spread. Anywhere from &minus;$800 to +$800 on a weekend is totally normal.</li>
+  <li><b>Your downside, via discipline</b> &mdash; bring a fixed amount you're fine losing, set a <b>stop-loss</b> (e.g. two buy-ins and you're done for the day), and never re-buy on tilt. This is the single biggest difference between "strategic" and "gambling."</li>
+  <li><b>Game selection</b> &mdash; your edge <i>is</i> other players' mistakes. Pick the softest, most recreational table; avoid the serious regulars.</li>
+  <li><b>The house-game trap</b> &mdash; blackjack, roulette, craps, slots are <b>always &minus;EV</b>; the house edge is mathematical and unbeatable over time. Poker is the <i>only</i> main floor game where a skilled player can be +EV, because you play other players, not the house.</li>
+</ul>
+
+<h3>5. The right scoreboard</h3>
+<div class="callout"><b>Judge yourself on decisions, not dollars.</b> Success on a first trip isn't "+$100." It's: I folded the junk, I raised instead of limping, I never called off without the pot odds, I quit at my stop-loss. Do that and you're +EV in the long run &mdash; and the long run is the only run that pays. The simulator is how you <i>build and prove</i> that discipline before you ever sit down.</div>
+<p class="muted">One-line expectation to carry in: <b>"My edge is small and my variance is large, so over one weekend I'm roughly a coin flip around break-even. My job is +EV decisions and controlling my downside; the dollars follow over thousands of hands, not one trip."</b></p>
 </section>
 
 <section id="strategies">
@@ -307,11 +375,14 @@
 <h2>Sources &amp; where to go deeper</h2>
 <p>Standard, well-established references for rules, hand rankings, and strategy. All free to read:</p>
 <ul>
-  <li><b>PokerNews — Hand Rankings &amp; Rules</b> — clear canonical reference for the rules and the ranking order.</li>
-  <li><b>Upswing Poker</b> — beginner strategy, preflop charts, position, 3-betting and c-betting fundamentals.</li>
-  <li><b>The Theory of Poker</b> by David Sklansky — the classic on EV thinking and the "fundamental theorem of poker."</li>
-  <li><b>Modern Poker Theory</b> by Michael Acevedo — range-based, math-first modern approach (more advanced).</li>
-  <li><b>treys / deuces / PokerKit (Python)</b> — open-source hand evaluators &amp; a full poker engine; good foundations for our simulator.</li>
+  <li><b>PokerNews / Upswing — Rules &amp; Hand Rankings</b> — canonical references for the rules and the ranking order.</li>
+  <li><b>Jonathan Little — free fundamentals series</b> — the most-recommended free beginner course in the poker community.</li>
+  <li><b>Upswing Poker — "Learn Poker, Step by Step"</b> — structured beginner path: starting hands &rarr; odds &rarr; ranges &rarr; 3-betting.</li>
+  <li><b>GTO Wizard</b> — free preflop trainer and the standard <b>13&times;13 range grid</b> (the industry way to visualize which hands to play from each seat — and a great thing for our simulator to render).</li>
+  <li><b>SplitSuit / Red Chip Poker</b> — clear articles on ranges, preflop charts, and pot odds.</li>
+  <li><b>Books:</b> <i>The Theory of Poker</i> (Sklansky — the EV classic), <i>Mastering Small Stakes No-Limit Hold'em</i> (Jonathan Little — beginner-friendly), <i>Modern Poker Theory</i> (Acevedo — math-first, advanced).</li>
+  <li><b>Mental game:</b> <i>The Mental Game of Poker</i> (Jared Tendler) — tilt control and discipline, repeatedly recommended for beginners.</li>
+  <li><b>treys / PokerKit (Python)</b> — open-source hand evaluators &amp; a full poker engine; foundations for our simulator.</li>
 </ul>
 <footer>
   Study guide · 6-max No-Limit Texas Hold'em · built for Kevin's poker-simulation project.<br>
