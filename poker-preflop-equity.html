@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><script src="gate.js"></script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preflop Hand Equity &mdash; Which Hands Actually Win</title>
+<style>
+  :root{--bg:#0f1a14;--panel:#16241c;--ink:#e8f0ea;--muted:#9db3a6;--line:#2a4335;
+        --green:#1f9d57;--gold:#e8c35a;--red:#e8614e;color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:40px 22px 80px}
+  header.hero{background:radial-gradient(120% 120% at 50% 0%,#1d5e3b,#0f3a24 55%,#0b2518);
+        border:1px solid var(--line);border-radius:18px;padding:30px 28px;margin-bottom:22px;box-shadow:0 6px 30px #0006}
+  h1{font-size:28px;line-height:1.2;margin:0 0 8px}
+  .hero p{margin:0;color:#cfe6d8}
+  .tag{display:inline-block;background:#0b2518;border:1px solid var(--line);color:var(--gold);font-size:12px;
+       font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px;margin-bottom:12px}
+  h2{font-size:21px;margin:34px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+  code{background:#0b2518;border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+       font:13px ui-monospace,Menlo,monospace;color:#ffe9a8}
+  .callout{background:linear-gradient(180deg,#14402822,#14402808);border-left:4px solid var(--green);
+       border-radius:10px;padding:13px 17px;margin:16px 0}
+  .warn{border-left-color:var(--gold)}
+  .diagram{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 14px}
+  figcaption{color:var(--muted);font-size:13px;margin-top:10px;text-align:center}
+  /* grid */
+  .grid{display:grid;grid-template-columns:20px repeat(13,1fr);gap:2px;max-width:620px;margin:0 auto}
+  .grid div{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+       border-radius:3px;font:700 8.5px ui-monospace,Menlo,monospace;line-height:1.05;cursor:default}
+  .grid .hd{color:var(--muted);background:transparent;font-size:10px}
+  .grid .eqv{font-weight:600;font-size:7.5px;opacity:.9}
+  .legend{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:14px;font-size:12px;color:#cfe6d8;flex-wrap:wrap}
+  .ramp{height:12px;width:200px;border-radius:6px;border:1px solid var(--line);
+        background:linear-gradient(90deg,#163a28,#1f7a4a,#36d07e)}
+  /* table */
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+  .controls button{background:#0b2518;border:1px solid var(--line);color:#cfe6d8;border-radius:999px;
+        padding:6px 13px;font-size:13px;cursor:pointer}
+  .controls button.on{border-color:var(--green);color:#fff;background:#13402a}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--gold);font-size:12px;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;user-select:none;white-space:nowrap}
+  th:hover{color:#fff}
+  td.n{font-variant-numeric:tabular-nums}
+  .bar{height:9px;border-radius:5px;background:linear-gradient(90deg,#0e7a43,#36d07e);display:inline-block;vertical-align:middle;margin-left:8px}
+  .k{display:inline-block;font-size:11px;padding:1px 6px;border-radius:5px;border:1px solid var(--line);color:#bfe3cd}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  a{color:var(--green)}
+</style></head><body>
+<div class="wrap">
+<header class="hero">
+  <div class="tag">Poker sim &middot; Phase 0 &middot; model-free hand strength</div>
+  <h1>Preflop Hand Equity &mdash; which hands actually win</h1>
+  <p>Every one of the 169 starting hands, ranked by how often it wins if all hands go all-in preflop and the board is run to showdown. Pure card strength, measured by simulating 25,000 random boards per hand. No opinions, no charts copied off the internet &mdash; just the numbers.</p>
+</header>
+
+<div class="callout warn"><b>Read this first.</b> This is <b>all-in-to-showdown equity</b> (your share of the pot if everyone flips up and runs it out), <b>not</b> a real-game win rate. Real poker win rate depends on position and how people bet and fold &mdash; that's what later phases simulate. But equity is the honest <i>bedrock</i>: it tells you which cards are genuinely strong, which is where a beginner should start. Baseline: 6 random hands each average <code>16.67%</code> (1 in 6). Anything well above that is a strong hand.</div>
+
+<h2>The equity heatmap (all 169 hands)</h2>
+<figure><div class="diagram">
+  <div class="grid" id="grid" aria-label="13 by 13 grid of starting hands shaded by all-in equity"></div>
+  <div class="legend"><span>weak</span><span class="ramp"></span><span>strong</span>
+    <span style="margin-left:14px">darker green = higher equity &middot; pairs on the diagonal, suited above, offsuit below</span></div>
+</div><figcaption>Each cell shows the hand and its 6-handed all-in equity %. Hover for heads-up value too.</figcaption></figure>
+
+<h2>What the numbers teach</h2>
+<div class="callout"><b>Is suited worth it? Yes &mdash; but only a little.</b> Being suited adds about <b>+3 to +4 equity points</b> vs the same offsuit hand (e.g. <code>QTs 25.4%</code> vs <code>QTo 22.0%</code>). Flushes <i>are</i> rare, so suitedness isn't why <code>QTs</code> is good &mdash; it's good mostly for its straight &amp; high-card potential, and suited is the tiebreaker that nudges marginal hands into "play." So don't overvalue suited junk, but do prefer the suited version.</div>
+<div class="callout"><b>Beginner-unintuitive truths (straight from the data):</b> a suited connector like <code>QJs (26.1%)</code> beats the bigger-looking <code>KJo (23.4%)</code>; <code>JTs (24.9%)</code> beats <code>K9o (19.3%)</code>. "Two big cards" isn't automatically better than "two connected suited cards." And the very worst hand is <code>72o (8.4%)</code> &mdash; roughly half as good as the average.</div>
+
+<h2>Full ranking</h2>
+<div class="controls" id="filters">
+  <button data-f="all" class="on">All 169</button>
+  <button data-f="pair">Pairs</button>
+  <button data-f="suited">Suited</button>
+  <button data-f="offsuit">Offsuit</button>
+</div>
+<table id="tbl"><thead><tr>
+  <th data-s="rank6">Rank &#8593;</th><th data-s="hand">Hand</th><th data-s="kind">Type</th>
+  <th data-s="eq6">6-max equity</th><th data-s="eq2">Heads-up</th>
+</tr></thead><tbody></tbody></table>
+
+<footer>
+  Generated by <code>sim/preflop_equity.py</code> (Monte Carlo, phevaluator) in the private poker repo &mdash; fully reproducible.
+  Metric: all-in equity to showdown (pot share %), random opponents. 25,000 trials/hand, &plusmn;~0.3% precision. As of 2026-12-15.
+  Card strength only; it is not investment or gambling advice.
+</footer>
+</div>
+
+<script>
+var HANDS = [{"hand":"AA","i":0,"j":0,"kind":"pair","eq6":48.69,"eq2":85.29,"rank6":1},{"hand":"AKs","i":0,"j":1,"kind":"suited","eq6":30.7,"eq2":67.42,"rank6":5},{"hand":"AQs","i":0,"j":2,"kind":"suited","eq6":29.41,"eq2":66.52,"rank6":7},{"hand":"AJs","i":0,"j":3,"kind":"suited","eq6":28.13,"eq2":65.38,"rank6":9},{"hand":"ATs","i":0,"j":4,"kind":"suited","eq6":26.53,"eq2":64.0,"rank6":12},{"hand":"A9s","i":0,"j":5,"kind":"suited","eq6":23.95,"eq2":63.1,"rank6":22},{"hand":"A8s","i":0,"j":6,"kind":"suited","eq6":23.39,"eq2":62.22,"rank6":25},{"hand":"A7s","i":0,"j":7,"kind":"suited","eq6":22.09,"eq2":60.79,"rank6":32},{"hand":"A6s","i":0,"j":8,"kind":"suited","eq6":21.69,"eq2":60.1,"rank6":35},{"hand":"A5s","i":0,"j":9,"kind":"suited","eq6":22.06,"eq2":59.83,"rank6":33},{"hand":"A4s","i":0,"j":10,"kind":"suited","eq6":21.45,"eq2":58.83,"rank6":37},{"hand":"A3s","i":0,"j":11,"kind":"suited","eq6":21.33,"eq2":58.7,"rank6":39},{"hand":"A2s","i":0,"j":12,"kind":"suited","eq6":20.54,"eq2":57.59,"rank6":44},{"hand":"AKo","i":1,"j":0,"kind":"offsuit","eq6":27.93,"eq2":65.39,"rank6":10},{"hand":"KK","i":1,"j":1,"kind":"pair","eq6":42.72,"eq2":82.4,"rank6":2},{"hand":"KQs","i":1,"j":2,"kind":"suited","eq6":28.17,"eq2":63.29,"rank6":8},{"hand":"KJs","i":1,"j":3,"kind":"suited","eq6":27.16,"eq2":62.59,"rank6":11},{"hand":"KTs","i":1,"j":4,"kind":"suited","eq6":25.61,"eq2":61.88,"rank6":15},{"hand":"K9s","i":1,"j":5,"kind":"suited","eq6":23.3,"eq2":59.33,"rank6":26},{"hand":"K8s","i":1,"j":6,"kind":"suited","eq6":21.09,"eq2":58.97,"rank6":40},{"hand":"K7s","i":1,"j":7,"kind":"suited","eq6":20.52,"eq2":57.4,"rank6":45},{"hand":"K6s","i":1,"j":8,"kind":"suited","eq6":20.13,"eq2":57.02,"rank6":47},{"hand":"K5s","i":1,"j":9,"kind":"suited","eq6":19.41,"eq2":56.28,"rank6":51},{"hand":"K4s","i":1,"j":10,"kind":"suited","eq6":19.38,"eq2":55.1,"rank6":52},{"hand":"K3s","i":1,"j":11,"kind":"suited","eq6":18.7,"eq2":54.15,"rank6":60},{"hand":"K2s","i":1,"j":12,"kind":"suited","eq6":18.39,"eq2":53.69,"rank6":64},{"hand":"AQo","i":2,"j":0,"kind":"offsuit","eq6":25.61,"eq2":64.34,"rank6":16},{"hand":"KQo","i":2,"j":1,"kind":"offsuit","eq6":24.84,"eq2":61.43,"rank6":19},{"hand":"QQ","i":2,"j":2,"kind":"pair","eq6":38.12,"eq2":79.57,"rank6":3},{"hand":"QJs","i":2,"j":3,"kind":"suited","eq6":26.05,"eq2":60.72,"rank6":14},{"hand":"QTs","i":2,"j":4,"kind":"suited","eq6":25.35,"eq2":59.39,"rank6":17},{"hand":"Q9s","i":2,"j":5,"kind":"suited","eq6":22.3,"eq2":57.71,"rank6":30},{"hand":"Q8s","i":2,"j":6,"kind":"suited","eq6":20.93,"eq2":56.0,"rank6":41},{"hand":"Q7s","i":2,"j":7,"kind":"suited","eq6":18.97,"eq2":54.02,"rank6":58},{"hand":"Q6s","i":2,"j":8,"kind":"suited","eq6":18.37,"eq2":53.05,"rank6":65},{"hand":"Q5s","i":2,"j":9,"kind":"suited","eq6":18.13,"eq2":52.47,"rank6":67},{"hand":"Q4s","i":2,"j":10,"kind":"suited","eq6":17.49,"eq2":51.86,"rank6":76},{"hand":"Q3s","i":2,"j":11,"kind":"suited","eq6":17.31,"eq2":51.06,"rank6":79},{"hand":"Q2s","i":2,"j":12,"kind":"suited","eq6":16.76,"eq2":50.28,"rank6":85},{"hand":"AJo","i":3,"j":0,"kind":"offsuit","eq6":24.35,"eq2":63.66,"rank6":21},{"hand":"KJo","i":3,"j":1,"kind":"offsuit","eq6":23.43,"eq2":60.51,"rank6":24},{"hand":"QJo","i":3,"j":2,"kind":"offsuit","eq6":23.07,"eq2":58.27,"rank6":27},{"hand":"JJ","i":3,"j":3,"kind":"pair","eq6":33.56,"eq2":77.47,"rank6":4},{"hand":"JTs","i":3,"j":4,"kind":"suited","eq6":24.9,"eq2":58.13,"rank6":18},{"hand":"J9s","i":3,"j":5,"kind":"suited","eq6":22.41,"eq2":55.14,"rank6":29},{"hand":"J8s","i":3,"j":6,"kind":"suited","eq6":20.57,"eq2":54.65,"rank6":43},{"hand":"J7s","i":3,"j":7,"kind":"suited","eq6":18.74,"eq2":51.99,"rank6":59},{"hand":"J6s","i":3,"j":8,"kind":"suited","eq6":17.51,"eq2":50.53,"rank6":75},{"hand":"J5s","i":3,"j":9,"kind":"suited","eq6":16.58,"eq2":49.7,"rank6":87},{"hand":"J4s","i":3,"j":10,"kind":"suited","eq6":16.46,"eq2":48.94,"rank6":89},{"hand":"J3s","i":3,"j":11,"kind":"suited","eq6":16.09,"eq2":48.07,"rank6":94},{"hand":"J2s","i":3,"j":12,"kind":"suited","eq6":15.71,"eq2":48.0,"rank6":100},{"hand":"ATo","i":4,"j":0,"kind":"offsuit","eq6":23.47,"eq2":62.85,"rank6":23},{"hand":"KTo","i":4,"j":1,"kind":"offsuit","eq6":22.44,"eq2":60.23,"rank6":28},{"hand":"QTo","i":4,"j":2,"kind":"offsuit","eq6":22.02,"eq2":57.17,"rank6":34},{"hand":"JTo","i":4,"j":3,"kind":"offsuit","eq6":21.45,"eq2":55.6,"rank6":38},{"hand":"TT","i":4,"j":4,"kind":"pair","eq6":30.14,"eq2":74.81,"rank6":6},{"hand":"T9s","i":4,"j":5,"kind":"suited","eq6":22.16,"eq2":53.92,"rank6":31},{"hand":"T8s","i":4,"j":6,"kind":"suited","eq6":20.9,"eq2":52.41,"rank6":42},{"hand":"T7s","i":4,"j":7,"kind":"suited","eq6":19.42,"eq2":50.65,"rank6":50},{"hand":"T6s","i":4,"j":8,"kind":"suited","eq6":17.56,"eq2":48.94,"rank6":74},{"hand":"T5s","i":4,"j":9,"kind":"suited","eq6":16.0,"eq2":47.66,"rank6":95},{"hand":"T4s","i":4,"j":10,"kind":"suited","eq6":15.64,"eq2":47.23,"rank6":103},{"hand":"T3s","i":4,"j":11,"kind":"suited","eq6":15.1,"eq2":45.76,"rank6":110},{"hand":"T2s","i":4,"j":12,"kind":"suited","eq6":14.99,"eq2":44.56,"rank6":111},{"hand":"A9o","i":5,"j":0,"kind":"offsuit","eq6":20.35,"eq2":60.7,"rank6":46},{"hand":"K9o","i":5,"j":1,"kind":"offsuit","eq6":19.34,"eq2":57.47,"rank6":53},{"hand":"Q9o","i":5,"j":2,"kind":"offsuit","eq6":19.06,"eq2":55.3,"rank6":57},{"hand":"J9o","i":5,"j":3,"kind":"offsuit","eq6":18.58,"eq2":53.77,"rank6":63},{"hand":"T9o","i":5,"j":4,"kind":"offsuit","eq6":19.1,"eq2":51.24,"rank6":55},{"hand":"99","i":5,"j":5,"kind":"pair","eq6":26.41,"eq2":72.43,"rank6":13},{"hand":"98s","i":5,"j":6,"kind":"suited","eq6":20.09,"eq2":50.41,"rank6":48},{"hand":"97s","i":5,"j":7,"kind":"suited","eq6":19.19,"eq2":49.07,"rank6":54},{"hand":"96s","i":5,"j":8,"kind":"suited","eq6":17.68,"eq2":47.92,"rank6":71},{"hand":"95s","i":5,"j":9,"kind":"suited","eq6":15.68,"eq2":46.46,"rank6":101},{"hand":"94s","i":5,"j":10,"kind":"suited","eq6":14.66,"eq2":43.83,"rank6":115},{"hand":"93s","i":5,"j":11,"kind":"suited","eq6":14.58,"eq2":43.42,"rank6":118},{"hand":"92s","i":5,"j":12,"kind":"suited","eq6":13.68,"eq2":42.84,"rank6":127},{"hand":"A8o","i":6,"j":0,"kind":"offsuit","eq6":19.08,"eq2":59.5,"rank6":56},{"hand":"K8o","i":6,"j":1,"kind":"offsuit","eq6":17.35,"eq2":55.97,"rank6":78},{"hand":"Q8o","i":6,"j":2,"kind":"offsuit","eq6":17.02,"eq2":53.27,"rank6":81},{"hand":"J8o","i":6,"j":3,"kind":"offsuit","eq6":16.37,"eq2":51.51,"rank6":91},{"hand":"T8o","i":6,"j":4,"kind":"offsuit","eq6":16.79,"eq2":49.44,"rank6":84},{"hand":"98o","i":6,"j":5,"kind":"offsuit","eq6":16.58,"eq2":48.04,"rank6":88},{"hand":"88","i":6,"j":6,"kind":"pair","eq6":24.67,"eq2":68.88,"rank6":20},{"hand":"87s","i":6,"j":7,"kind":"suited","eq6":18.61,"eq2":48.14,"rank6":62},{"hand":"86s","i":6,"j":8,"kind":"suited","eq6":18.07,"eq2":46.04,"rank6":69},{"hand":"85s","i":6,"j":9,"kind":"suited","eq6":15.93,"eq2":44.52,"rank6":97},{"hand":"84s","i":6,"j":10,"kind":"suited","eq6":15.27,"eq2":42.09,"rank6":107},{"hand":"83s","i":6,"j":11,"kind":"suited","eq6":13.32,"eq2":40.53,"rank6":131},{"hand":"82s","i":6,"j":12,"kind":"suited","eq6":13.05,"eq2":40.75,"rank6":138},{"hand":"A7o","i":7,"j":0,"kind":"offsuit","eq6":18.2,"eq2":58.44,"rank6":66},{"hand":"K7o","i":7,"j":1,"kind":"offsuit","eq6":16.82,"eq2":54.99,"rank6":82},{"hand":"Q7o","i":7,"j":2,"kind":"offsuit","eq6":15.13,"eq2":51.76,"rank6":109},{"hand":"J7o","i":7,"j":3,"kind":"offsuit","eq6":14.64,"eq2":48.79,"rank6":116},{"hand":"T7o","i":7,"j":4,"kind":"offsuit","eq6":14.86,"eq2":47.89,"rank6":113},{"hand":"97o","i":7,"j":5,"kind":"offsuit","eq6":15.4,"eq2":45.68,"rank6":105},{"hand":"87o","i":7,"j":6,"kind":"offsuit","eq6":14.9,"eq2":45.39,"rank6":112},{"hand":"77","i":7,"j":7,"kind":"pair","eq6":21.58,"eq2":65.78,"rank6":36},{"hand":"76s","i":7,"j":8,"kind":"suited","eq6":17.92,"eq2":44.95,"rank6":70},{"hand":"75s","i":7,"j":9,"kind":"suited","eq6":16.74,"eq2":44.1,"rank6":86},{"hand":"74s","i":7,"j":10,"kind":"suited","eq6":15.8,"eq2":42.02,"rank6":99},{"hand":"73s","i":7,"j":11,"kind":"suited","eq6":13.91,"eq2":40.31,"rank6":122},{"hand":"72s","i":7,"j":12,"kind":"suited","eq6":12.68,"eq2":38.08,"rank6":141},{"hand":"A6o","i":8,"j":0,"kind":"offsuit","eq6":17.38,"eq2":57.45,"rank6":77},{"hand":"K6o","i":8,"j":1,"kind":"offsuit","eq6":15.87,"eq2":53.81,"rank6":98},{"hand":"Q6o","i":8,"j":2,"kind":"offsuit","eq6":14.34,"eq2":51.38,"rank6":119},{"hand":"J6o","i":8,"j":3,"kind":"offsuit","eq6":13.1,"eq2":48.07,"rank6":137},{"hand":"T6o","i":8,"j":4,"kind":"offsuit","eq6":13.24,"eq2":46.23,"rank6":132},{"hand":"96o","i":8,"j":5,"kind":"offsuit","eq6":13.84,"eq2":44.71,"rank6":124},{"hand":"86o","i":8,"j":6,"kind":"offsuit","eq6":13.75,"eq2":43.48,"rank6":125},{"hand":"76o","i":8,"j":7,"kind":"offsuit","eq6":14.28,"eq2":42.52,"rank6":120},{"hand":"66","i":8,"j":8,"kind":"pair","eq6":19.78,"eq2":63.18,"rank6":49},{"hand":"65s","i":8,"j":9,"kind":"suited","eq6":16.82,"eq2":43.17,"rank6":83},{"hand":"64s","i":8,"j":10,"kind":"suited","eq6":15.99,"eq2":41.39,"rank6":96},{"hand":"63s","i":8,"j":11,"kind":"suited","eq6":14.63,"eq2":38.79,"rank6":117},{"hand":"62s","i":8,"j":12,"kind":"suited","eq6":13.2,"eq2":37.67,"rank6":133},{"hand":"A5o","i":9,"j":0,"kind":"offsuit","eq6":18.12,"eq2":57.36,"rank6":68},{"hand":"K5o","i":9,"j":1,"kind":"offsuit","eq6":15.51,"eq2":52.93,"rank6":104},{"hand":"Q5o","i":9,"j":2,"kind":"offsuit","eq6":13.75,"eq2":50.54,"rank6":126},{"hand":"J5o","i":9,"j":3,"kind":"offsuit","eq6":13.11,"eq2":46.2,"rank6":136},{"hand":"T5o","i":9,"j":4,"kind":"offsuit","eq6":11.61,"eq2":44.45,"rank6":148},{"hand":"95o","i":9,"j":5,"kind":"offsuit","eq6":11.91,"eq2":42.37,"rank6":146},{"hand":"85o","i":9,"j":6,"kind":"offsuit","eq6":12.15,"eq2":41.5,"rank6":145},{"hand":"75o","i":9,"j":7,"kind":"offsuit","eq6":13.17,"eq2":40.45,"rank6":135},{"hand":"65o","i":9,"j":8,"kind":"offsuit","eq6":12.88,"eq2":39.14,"rank6":140},{"hand":"55","i":9,"j":9,"kind":"pair","eq6":18.66,"eq2":60.32,"rank6":61},{"hand":"54s","i":9,"j":10,"kind":"suited","eq6":16.43,"eq2":41.76,"rank6":90},{"hand":"53s","i":9,"j":11,"kind":"suited","eq6":15.31,"eq2":39.53,"rank6":106},{"hand":"52s","i":9,"j":12,"kind":"suited","eq6":13.67,"eq2":37.57,"rank6":128},{"hand":"A4o","i":10,"j":0,"kind":"offsuit","eq6":17.61,"eq2":56.5,"rank6":72},{"hand":"K4o","i":10,"j":1,"kind":"offsuit","eq6":15.17,"eq2":52.0,"rank6":108},{"hand":"Q4o","i":10,"j":2,"kind":"offsuit","eq6":13.39,"eq2":48.81,"rank6":130},{"hand":"J4o","i":10,"j":3,"kind":"offsuit","eq6":12.32,"eq2":47.08,"rank6":142},{"hand":"T4o","i":10,"j":4,"kind":"offsuit","eq6":11.28,"eq2":43.62,"rank6":152},{"hand":"94o","i":10,"j":5,"kind":"offsuit","eq6":10.33,"eq2":41.1,"rank6":159},{"hand":"84o","i":10,"j":6,"kind":"offsuit","eq6":11.09,"eq2":39.04,"rank6":155},{"hand":"74o","i":10,"j":7,"kind":"offsuit","eq6":11.15,"eq2":38.32,"rank6":154},{"hand":"64o","i":10,"j":8,"kind":"offsuit","eq6":11.61,"eq2":37.54,"rank6":149},{"hand":"54o","i":10,"j":9,"kind":"offsuit","eq6":12.26,"eq2":37.84,"rank6":143},{"hand":"44","i":10,"j":10,"kind":"pair","eq6":17.57,"eq2":57.14,"rank6":73},{"hand":"43s","i":10,"j":11,"kind":"suited","eq6":14.76,"eq2":39.12,"rank6":114},{"hand":"42s","i":10,"j":12,"kind":"suited","eq6":13.54,"eq2":37.02,"rank6":129},{"hand":"A3o","i":11,"j":0,"kind":"offsuit","eq6":17.04,"eq2":55.26,"rank6":80},{"hand":"K3o","i":11,"j":1,"kind":"offsuit","eq6":13.86,"eq2":51.24,"rank6":123},{"hand":"Q3o","i":11,"j":2,"kind":"offsuit","eq6":13.03,"eq2":48.62,"rank6":139},{"hand":"J3o","i":11,"j":3,"kind":"offsuit","eq6":11.78,"eq2":44.99,"rank6":147},{"hand":"T3o","i":11,"j":4,"kind":"offsuit","eq6":11.27,"eq2":42.15,"rank6":153},{"hand":"93o","i":11,"j":5,"kind":"offsuit","eq6":9.98,"eq2":39.92,"rank6":161},{"hand":"83o","i":11,"j":6,"kind":"offsuit","eq6":9.34,"eq2":37.47,"rank6":165},{"hand":"73o","i":11,"j":7,"kind":"offsuit","eq6":10.23,"eq2":36.94,"rank6":160},{"hand":"63o","i":11,"j":8,"kind":"offsuit","eq6":10.63,"eq2":36.54,"rank6":157},{"hand":"53o","i":11,"j":9,"kind":"offsuit","eq6":11.43,"eq2":36.08,"rank6":151},{"hand":"43o","i":11,"j":10,"kind":"offsuit","eq6":10.65,"eq2":35.09,"rank6":156},{"hand":"33","i":11,"j":11,"kind":"pair","eq6":16.32,"eq2":53.68,"rank6":93},{"hand":"32s","i":11,"j":12,"kind":"suited","eq6":13.2,"eq2":35.98,"rank6":134},{"hand":"A2o","i":12,"j":0,"kind":"offsuit","eq6":16.37,"eq2":55.12,"rank6":92},{"hand":"K2o","i":12,"j":1,"kind":"offsuit","eq6":13.96,"eq2":50.4,"rank6":121},{"hand":"Q2o","i":12,"j":2,"kind":"offsuit","eq6":12.21,"eq2":46.97,"rank6":144},{"hand":"J2o","i":12,"j":3,"kind":"offsuit","eq6":11.53,"eq2":44.33,"rank6":150},{"hand":"T2o","i":12,"j":4,"kind":"offsuit","eq6":10.52,"eq2":41.53,"rank6":158},{"hand":"92o","i":12,"j":5,"kind":"offsuit","eq6":9.57,"eq2":38.66,"rank6":164},{"hand":"82o","i":12,"j":6,"kind":"offsuit","eq6":9.34,"eq2":36.46,"rank6":166},{"hand":"72o","i":12,"j":7,"kind":"offsuit","eq6":8.4,"eq2":35.08,"rank6":169},{"hand":"62o","i":12,"j":8,"kind":"offsuit","eq6":9.13,"eq2":33.83,"rank6":167},{"hand":"52o","i":12,"j":9,"kind":"offsuit","eq6":9.98,"eq2":34.08,"rank6":162},{"hand":"42o","i":12,"j":10,"kind":"offsuit","eq6":9.68,"eq2":33.25,"rank6":163},{"hand":"32o","i":12,"j":11,"kind":"offsuit","eq6":9.07,"eq2":32.37,"rank6":168},{"hand":"22","i":12,"j":12,"kind":"pair","eq6":15.68,"eq2":50.3,"rank6":102}];
+var eqs = HANDS.map(function(h){return h.eq6;});
+var lo = Math.min.apply(null,eqs), hi = Math.max.apply(null,eqs);
+function col(e){ // sequential green by equity on dark surface
+  var t=(e-lo)/(hi-lo); var L=16+t*40, S=45+t*18;
+  return "hsl(150,"+S.toFixed(0)+"%,"+L.toFixed(0)+"%)";
+}
+function txt(e){ return (e-lo)/(hi-lo) > .45 ? "#07140d" : "#dff0e6"; }
+// heatmap
+(function(){
+  var ch="AKQJT98765432", g=document.getElementById("grid"), H={};
+  HANDS.forEach(function(h){H[h.i+"_"+h.j]=h;});
+  var html='<div class="hd"></div>';
+  for(var c=0;c<13;c++) html+='<div class="hd">'+ch[c]+'</div>';
+  for(var r=0;r<13;r++){
+    html+='<div class="hd">'+ch[r]+'</div>';
+    for(var c2=0;c2<13;c2++){var h=H[r+"_"+c2];
+      html+='<div title="'+h.hand+' — 6-max '+h.eq6+'%, heads-up '+h.eq2+'%" style="background:'+col(h.eq6)+';color:'+txt(h.eq6)+'">'
+           +'<span>'+h.hand+'</span><span class="eqv">'+Math.round(h.eq6)+'</span></div>';
+    }
+  }
+  g.innerHTML=html;
+})();
+// table
+var tb=document.querySelector("#tbl tbody"), sortKey="rank6", asc=true, filter="all";
+function render(){
+  var rows=HANDS.filter(function(h){return filter==="all"||h.kind===filter;});
+  rows.sort(function(a,b){var x=a[sortKey],y=b[sortKey];
+    if(typeof x==="string"){return asc?(x<y?-1:x>y?1:0):(x>y?-1:x<y?1:0);}
+    return asc?x-y:y-x;});
+  tb.innerHTML=rows.map(function(h){
+    return '<tr><td class="n">'+h.rank6+'</td><td><b>'+h.hand+'</b></td>'
+      +'<td><span class="k">'+h.kind+'</span></td>'
+      +'<td class="n">'+h.eq6.toFixed(1)+'% <span class="bar" style="width:'+(h.eq6*1.6)+'px"></span></td>'
+      +'<td class="n">'+h.eq2.toFixed(1)+'%</td></tr>';
+  }).join("");
+}
+document.querySelectorAll("#tbl th").forEach(function(th){th.onclick=function(){
+  var k=th.getAttribute("data-s"); if(k===sortKey)asc=!asc; else {sortKey=k;asc=(k==="rank6"||k==="hand"||k==="kind");}
+  render();};});
+document.querySelectorAll("#filters button").forEach(function(b){b.onclick=function(){
+  filter=b.getAttribute("data-f");
+  document.querySelectorAll("#filters button").forEach(function(x){x.classList.remove("on");});
+  b.classList.add("on"); render();};});
+render();
+</script>
+</body></html>
