@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><script src="gate.js"></script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poker Strategy Simulator &mdash; Results</title>
+<style>
+  :root{--bg:#0f1a14;--panel:#16241c;--ink:#e8f0ea;--muted:#9db3a6;--line:#2a4335;
+        --green:#2aa15c;--gold:#e8c35a;--red:#e8614e;color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:40px 22px 80px}
+  header.hero{background:radial-gradient(120% 120% at 50% 0%,#1d5e3b,#0f3a24 55%,#0b2518);
+        border:1px solid var(--line);border-radius:18px;padding:30px 28px;margin-bottom:22px;box-shadow:0 6px 30px #0006}
+  h1{font-size:27px;line-height:1.2;margin:0 0 8px}.hero p{margin:0;color:#cfe6d8}
+  .tag{display:inline-block;background:#0b2518;border:1px solid var(--line);color:var(--gold);font-size:12px;
+       font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px;margin-bottom:12px}
+  h2{font-size:21px;margin:34px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+  h3{font-size:16px;margin:18px 0 4px;color:#eaf4ee}
+  code{background:#0b2518;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font:13px ui-monospace,Menlo,monospace;color:#ffe9a8}
+  a{color:var(--green)}
+  .callout{background:linear-gradient(180deg,#14402822,#14402808);border-left:4px solid var(--green);border-radius:10px;padding:13px 17px;margin:14px 0}
+  .warn{border-left-color:var(--gold)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+  /* winrate bars */
+  .wr{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;margin:9px 0}
+  .wl{font-weight:700;font-size:13px;text-align:right;color:#dff0e6}
+  .wl .sub{display:block;color:var(--muted);font-weight:500;font-size:11px}
+  .wt{position:relative;height:30px;background:#0b2518;border:1px solid var(--line);border-radius:7px}
+  .zero{position:absolute;left:50%;top:0;bottom:0;width:1px;background:#45604f}
+  .fill{position:absolute;top:6px;height:18px;border-radius:4px;opacity:.92}
+  .whisk{position:absolute;top:14px;height:2px;background:#dfeae4;opacity:.8}
+  .val{position:absolute;top:6px;font-size:12px;font-weight:700;color:#eaf4ee;padding:0 6px;line-height:18px}
+  .axis{text-align:center;color:var(--muted);font-size:12px;margin-top:4px}
+  /* decision table */
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--gold);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+  td.n{font-variant-numeric:tabular-nums;border-radius:4px}
+  .bb{background:var(--gold);color:#1a1405;border-radius:4px;padding:0 5px;font-size:10px;margin-left:4px}
+  footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header class="hero">
+  <div class="tag">Poker sim &middot; Phases 1&ndash;2 &middot; results</div>
+  <h1>Strategy Simulator &mdash; what actually makes money</h1>
+  <p>A 6-max $1/$3 (bb=$3) engine. Five opponents each have a personality; we measure our win rate in
+  <b>big blinds per 100 hands</b> and the EV of individual decisions. Table: <b>station, station, station, nit, tag</b>
+  (a soft live game). 200,000 hands per style.</p>
+</header>
+
+<div class="callout warn"><b>How to read this.</b> The opponent personalities are deliberate caricatures, so the
+<i>absolute</i> numbers are model-dependent &mdash; the <b>relative ordering and the direction</b> are the lessons.
+Everything here is produced by the engine in the <code>poker</code> repo and is fully reproducible.</div>
+
+<h2>1. Which playing style beats a soft table?</h2>
+<div class="panel"><div class="wr">
+      <div class="wl">Hero (tuned TAG)<span class="sub">VPIP 23.7%</span></div>
+      <div class="wt">
+        <div class="zero"></div>
+        <div class="fill" style="left:50%;width:31.35%;background:#2aa15c"></div>
+        <div class="whisk" style="left:69.84%;width:23.02%"></div>
+        <div class="val" style="left:52%">+19.5 ±7.2</div>
+      </div></div>
+<div class="wr">
+      <div class="wl">tag<span class="sub">VPIP 22.1%</span></div>
+      <div class="wt">
+        <div class="zero"></div>
+        <div class="fill" style="left:50%;width:23.15%;background:#2aa15c"></div>
+        <div class="whisk" style="left:62.47%;width:21.35%"></div>
+        <div class="val" style="left:52%">+14.4 ±6.6</div>
+      </div></div>
+<div class="wr">
+      <div class="wl">nit<span class="sub">VPIP 11.7%</span></div>
+      <div class="wt">
+        <div class="zero"></div>
+        <div class="fill" style="left:50%;width:14.19%;background:#2aa15c"></div>
+        <div class="whisk" style="left:59.21%;width:9.97%"></div>
+        <div class="val" style="left:52%">+8.8 ±3.1</div>
+      </div></div>
+<div class="wr">
+      <div class="wl">station<span class="sub">VPIP 28.5%</span></div>
+      <div class="wt">
+        <div class="zero"></div>
+        <div class="fill" style="left:50%;width:7.80%;background:#2aa15c"></div>
+        <div class="whisk" style="left:49.63%;width:16.33%"></div>
+        <div class="val" style="left:52%">+4.8 ±5.1</div>
+      </div></div>
+  <div class="axis">&larr; loses &nbsp;&nbsp; bb / 100 hands &nbsp;&nbsp; wins &rarr; &nbsp; (whisker = 95% confidence interval)</div>
+</div>
+<div class="callout"><b>Tight-aggressive wins; tighter-but-solid still wins.</b> Playing a disciplined range and
+value-betting beats the table. Even the super-tight <b>nit</b> profits (just less, and with lower variance &mdash;
+note its short whisker).</div>
+
+<h2>2. The styles that get punished</h2>
+<div class="panel"><div class="wr">
+      <div class="wl">lag<span class="sub">VPIP 56.8%</span></div>
+      <div class="wt">
+        <div class="zero"></div>
+        <div class="fill" style="left:40.04%;width:9.96%;background:#e8614e"></div>
+        <div class="whisk" style="left:39.19%;width:1.70%"></div>
+        <div class="val" style="right:52%;text-align:right">-158.0 ±13.5</div>
+      </div></div>
+<div class="wr">
+      <div class="wl">random<span class="sub">VPIP 54.2%</span></div>
+      <div class="wt">
+        <div class="zero"></div>
+        <div class="fill" style="left:27.36%;width:22.64%;background:#e8614e"></div>
+        <div class="whisk" style="left:26.68%;width:1.35%"></div>
+        <div class="val" style="right:52%;text-align:right">-359.2 ±10.7</div>
+      </div></div>
+<div class="wr">
+      <div class="wl">maniac<span class="sub">VPIP 65.9%</span></div>
+      <div class="wt">
+        <div class="zero"></div>
+        <div class="fill" style="left:8.36%;width:41.64%;background:#e8614e"></div>
+        <div class="whisk" style="left:7.14%;width:2.44%"></div>
+        <div class="val" style="right:52%;text-align:right">-660.6 ±19.4</div>
+      </div></div>
+  <div class="axis">&larr; loses &nbsp;&nbsp; bb / 100 hands &nbsp;&nbsp; wins &rarr;</div>
+</div>
+<div class="callout warn"><b>Don't bluff people who never fold.</b> The maniac and the loose-aggressive style
+<i>bleed</i> here &mdash; against calling stations, aggression and bluffing have no fold equity, so they just
+pour money into pots they lose. Pure <b>random</b> play is a disaster. The exploit vs fish is <b>value, not
+pressure</b>.</div>
+
+<h2>3. Decision lab: fold / call / raise EV (bb)</h2>
+<p>Hero's two cards are fixed; everything else is dealt thousands of times. Each number is the average result of
+making that first action against the soft table. <b>Fold = 0</b> baseline; the highlighted cell is the +EV play.</p>
+<table><thead><tr><th>Hand</th><th>Seat</th><th>Fold</th><th>Call</th><th>Raise</th></tr></thead>
+<tbody>
+<tr><td><b>AsAh</b></td><td>UTG</td><td class="n" style="background:#13261b">+0.00</td><td class="n" style="background:rgba(42,161,92,0.60)">+17.88 <b class="bb">BEST</b></td><td class="n" style="background:rgba(42,161,92,0.60)">+13.86</td></tr>
+<tr><td><b>AsAh</b></td><td>BTN</td><td class="n" style="background:#13261b">+0.00</td><td class="n" style="background:rgba(42,161,92,0.60)">+12.99</td><td class="n" style="background:rgba(42,161,92,0.60)">+18.37 <b class="bb">BEST</b></td></tr>
+<tr><td><b>Ks9h</b></td><td>UTG</td><td class="n" style="background:#13261b">+0.00</td><td class="n" style="background:rgba(42,161,92,0.23)">+1.69 <b class="bb">BEST</b></td><td class="n" style="background:rgba(42,161,92,0.15)">+0.07</td></tr>
+<tr><td><b>Ks9h</b></td><td>CO</td><td class="n" style="background:#13261b">+0.00</td><td class="n" style="background:rgba(42,161,92,0.18)">+0.52 <b class="bb">BEST</b></td><td class="n" style="background:rgba(232,97,78,0.20)">-0.42</td></tr>
+<tr><td><b>Ks9h</b></td><td>BTN</td><td class="n" style="background:#13261b">+0.00</td><td class="n" style="background:rgba(42,161,92,0.18)">+0.55 <b class="bb">BEST</b></td><td class="n" style="background:rgba(232,97,78,0.36)">-1.68</td></tr>
+<tr><td><b>QsTs</b></td><td>UTG</td><td class="n" style="background:#13261b">+0.00</td><td class="n" style="background:rgba(42,161,92,0.36)">+4.22 <b class="bb">BEST</b></td><td class="n" style="background:rgba(42,161,92,0.17)">+0.50</td></tr>
+<tr><td><b>QsTs</b></td><td>CO</td><td class="n" style="background:#13261b">+0.00</td><td class="n" style="background:rgba(42,161,92,0.23)">+1.64 <b class="bb">BEST</b></td><td class="n" style="background:rgba(42,161,92,0.16)">+0.29</td></tr>
+<tr><td><b>QsTs</b></td><td>BTN</td><td class="n" style="background:#13261b">+0.00</td><td class="n" style="background:rgba(42,161,92,0.21)">+1.14 <b class="bb">BEST</b></td><td class="n" style="background:rgba(232,97,78,0.29)">-1.09</td></tr>
+<tr><td><b>AhJh</b></td><td>UTG</td><td class="n" style="background:#13261b">+0.00</td><td class="n" style="background:rgba(42,161,92,0.38)">+4.63 <b class="bb">BEST</b></td><td class="n" style="background:rgba(42,161,92,0.23)">+1.66</td></tr>
+<tr><td><b>7s2h</b></td><td>UTG</td><td class="n" style="background:#13261b">+0.00 <b class="bb">BEST</b></td><td class="n" style="background:rgba(232,97,78,0.41)">-2.08</td><td class="n" style="background:rgba(232,97,78,0.42)">-2.19</td></tr>
+<tr><td><b>5s4s</b></td><td>BTN</td><td class="n" style="background:#13261b">+0.00 <b class="bb">BEST</b></td><td class="n" style="background:rgba(232,97,78,0.21)">-0.45</td><td class="n" style="background:rgba(232,97,78,0.30)">-1.22</td></tr>
+</tbody></table>
+<div class="callout"><b>Your two example hands, settled by data:</b> <code>QTs</code> is a real hand
+(call +EV from every seat); <code>K9o</code> is marginal (barely +EV, a fold-or-call, never a raise here);
+<code>72o</code> and <code>54s</code> should be folded. And notice <code>AA</code>: against stations who never fold,
+<i>calling</i> can out-earn <i>raising</i> from early seats &mdash; a pure exploit of fish, <b>not</b> general advice.
+It also shows our postflop model is simple; later phases refine it.</div>
+
+<h2>What this proves (and doesn't)</h2>
+<div class="callout"><b>Proves:</b> against a soft, call-happy table, disciplined tight-aggressive play is clearly +EV,
+reckless aggression is catastrophically &minus;EV, and specific hands have measurable, rankable value.
+<br><br><b>Doesn't:</b> this is best-response to <i>these</i> opponent models, not game-theory-optimal play, and the
+postflop strength model is a fast heuristic. Good opponents who fold correctly would change the raising lessons.</div>
+
+<footer>
+  Generated by <code>sim/engine.py</code>, <code>sim/run.py</code> and <code>sim/decision_lab.py</code>
+  (phevaluator, Monte Carlo) in the private poker repo &mdash; reproducible. bb/100 with 95% CI. Opponent models are caricatures; absolute magnitudes are model-dependent, relative ordering is the lesson.
+  Companion pages: <a href="poker-study-guide.html">Study Guide</a> &middot;
+  <a href="poker-preflop-equity.html">Preflop Equity</a>. As of 2026-12-15.
+  Educational; not gambling advice.
+</footer>
+</div>
+</body></html>
