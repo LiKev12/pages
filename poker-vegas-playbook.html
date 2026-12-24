@@ -135,7 +135,49 @@ standard play opens it wider (~33%, raise-or-fold vs the lone big blind). Tight 
 </table>
 <p class="mut">Rule of thumb: the <b>bigger</b> the bet, the <b>more</b> it should be either the nuts or (later, when you add bluffs) air — big bets are polarizing. As a beginner: big bet = you have it.</p>
 
-<h2>4 · Adjusting for the table</h2>
+<h2>4 · Postflop — what to actually do after the flop</h2>
+<p class="sub">Three questions, in order — a procedure, not a vibe.</p>
+<div class="key">
+<h3 style="margin-top:0">Every flop, ask in order:</h3>
+<ol>
+<li><b>Did I make a strong hand?</b> (top pair good-kicker or better) → <b>value bet</b>, sized by board (§3). Marginal pair (middle/weak) → keep the pot small: check/call one small bet, fold to pressure.</li>
+<li><b>Am I on a draw?</b> → count <b>outs</b>, convert with the <b>rule of 4 / 2</b>, then <b>compare to the price</b> you're being offered (tables below). Continue only if your chance to hit beats the price.</li>
+<li><b>Do I have nothing?</b> → <b>check / fold.</b> We don't bluff — least of all a calling station.</li>
+</ol></div>
+
+<h3>Step A — outs → chance to hit (our sim confirms the rule of 4 &amp; 2)</h3>
+<p class="sub">Count your <b>outs</b> (cards that complete your hand). <b>Flop ×4, turn ×2.</b>
+Our Monte Carlo agrees — note ×4 slightly <i>over</i>-states for big draws.</p>
+<table class="tbl">
+<tr><th>Outs</th><th>Typical draw</th><th>×4 (rule)</th><th>Flop: true %</th><th>×2 (rule)</th><th>Turn: true %</th></tr>
+<tr><td><b>4</b></td><td class='lft'>Gutshot straight</td><td>16%</td><td><b>16.5%</b></td><td>8%</td><td><b>8.7%</b></td></tr><tr><td><b>6</b></td><td class='lft'>Two overcards</td><td>24%</td><td><b>24.1%</b></td><td>12%</td><td><b>13.0%</b></td></tr><tr><td><b>8</b></td><td class='lft'>Open-ended straight</td><td>32%</td><td><b>31.5%</b></td><td>16%</td><td><b>17.4%</b></td></tr><tr><td><b>9</b></td><td class='lft'>Flush draw</td><td>36%</td><td><b>35.0%</b></td><td>18%</td><td><b>19.6%</b></td></tr><tr><td><b>12</b></td><td class='lft'>Flush + gutshot</td><td>48%</td><td><b>45.0%</b></td><td>24%</td><td><b>26.1%</b></td></tr><tr><td><b>15</b></td><td class='lft'>Flush + straight (combo)</td><td>60%</td><td><b>54.1%</b></td><td>30%</td><td><b>32.6%</b></td></tr>
+</table>
+
+<h3>Step B — the price: what % you need to call a bet</h3>
+<table class="tbl">
+<tr><th>Villain bets…</th><th>You need (equity)</th><th>Draws that can call (on odds alone)</th></tr>
+<tr><td>⅓ pot</td><td>20%</td><td>Flush, straight, even most gutshots (barely)</td></tr>
+<tr><td>½ pot</td><td>25%</td><td>Flush &amp; open-ended draws; not bare gutshots</td></tr>
+<tr><td>⅔ pot</td><td>29%</td><td>Flush / open-ended; combo draws easily</td></tr>
+<tr><td>Pot</td><td>33%</td><td>Only big/combo draws — or just made hands</td></tr>
+</table>
+<div class="warn"><b>The rigor catch most people miss:</b> facing a <b>flop</b> bet you're only guaranteed to see <b>one</b> card (the turn) before more betting — so for a strict call use the <b>×2 (turn)</b> number, not ×4. Use ×4 only when you'll see <b>both</b> cards cheaply (e.g., you're all-in). <b>Implied odds</b> (the extra chips you win when you hit) let you call a bit wider than the raw price — which is why a gutshot can be fine for a small bet if stacks are deep.</div>
+
+<h3>Step C — hitting isn't winning (what the rule leaves out)</h3>
+<p class="sub">The rule gives P(<i>hit</i>). Your real <b>equity</b> (P win vs one random hand) is usually <b>higher</b> — overcards, backdoors and already-best hands win too. Our sim, same draws:</p>
+<table class="tbl">
+<tr><th>Draw</th><th>Outs</th><th>Chance to hit</th><th>Equity vs 1 random</th></tr>
+<tr><td class='lft'>Flush draw</td><td>9</td><td>35.0%</td><td><b>58.1%</b></td></tr><tr><td class='lft'>Open-ended straight draw</td><td>8</td><td>31.5%</td><td><b>52.4%</b></td></tr><tr><td class='lft'>Gutshot straight draw</td><td>4</td><td>16.5%</td><td><b>41.2%</b></td></tr><tr><td class='lft'>Flush + straight (combo)</td><td>15</td><td>54.1%</td><td><b>66.5%</b></td></tr><tr><td class='lft'>Two overcards</td><td>6</td><td>24.1%</td><td><b>52.3%</b></td></tr>
+</table>
+<p class="mut">Caveat: that equity is vs a <b>random</b> hand. When someone is firing big, they're repping a <i>made</i> hand — lean on the hit% (you mostly need to improve to win).</p>
+
+<h3>Step D — committing (SPR) &amp; c-betting</h3>
+<div class="cards">
+<div class="card"><b>SPR</b> = stack ÷ pot on the flop.<br><b>Low (≤3):</b> happy to get it all in with <b>top pair+</b>. <b>High (&gt;6):</b> you want <b>two pair+</b> before stacking off.</div>
+<div class="card"><b>C-bet</b> (you raised preflop):<br>Bet when the flop <b>favors your range</b> (high cards: A/K/Q) or you have a piece/draw. <b>Check back</b> dry boards you whiffed vs stations — they won't fold anyway.</div>
+</div>
+
+<h2>5 · Adjusting for the table</h2>
 <div class="cards">
 <div class="card"><b>Full ring (9-handed)</b> — the usual live Vegas game<br>
 Tighten the early seats: full-ring UTG ≈ <i>half</i> your 6-max UTG range. Button barely changes. More players behind = more likely someone has a hand.</div>
@@ -144,7 +186,7 @@ Tighten the early seats: full-ring UTG ≈ <i>half</i> your 6-max UTG range. But
 <div class="card"><b>Short stack ($100 / 33bb)</b><br>Drop suited connectors & small pairs (bad implied odds). Play high cards and pairs, get it in faster. Deeper = more speculative hands.</div>
 </div>
 
-<h2>5 · The honest EV &amp; variance — your "light at the end of the tunnel"</h2>
+<h2>6 · The honest EV &amp; variance — your "light at the end of the tunnel"</h2>
 <p class="sub">Numbers below are anchored to <b>real-world measured live $1/$3 data</b>
 (SD ≈ 100 bb/100), not our lightweight sim. $3 big blind, 30 hands/hour, $300 buy-in.</p>
 <table class="tbl">
@@ -166,7 +208,7 @@ Tighten the early seats: full-ring UTG ≈ <i>half</i> your 6-max UTG range. But
 The edge is small and real; the swing is large. Success = playing the strategy correctly, <b>not</b> any one trip's result.
 Bring <b>3–5 buy-ins</b> ($900–$1,500) you can afford to lose, and never add money you can't.</div>
 
-<h2>6 · What our simulation actually proved</h2>
+<h2>7 · What our simulation actually proved</h2>
 <p class="sub">Our 6-max engine (millions of hands, 95% confidence intervals) is trusted for
 <b>structure</b>, not dollar amounts. The robust findings:</p>
 <div class="cards">
@@ -176,7 +218,7 @@ Bring <b>3–5 buy-ins</b> ($900–$1,500) you can afford to lose, and never add
 <div class="card"><b>"Never limp" is table-dependent ⚠️</b><br>Against pure calling stations limping isn't punished much; the rule earns its keep vs thinking players. Raise-or-fold is still the simplest winning habit.</div>
 </div>
 
-<h2>7 · Honest caveats</h2>
+<h2>8 · Honest caveats</h2>
 <ul>
 <li>These are <b>exploitative</b> ranges for <b>soft live tables</b>, not unbeatable GTO.</li>
 <li>Our sim's postflop model is simplified — we trust its <b>direction</b>, not its exact bb/100, which is why the EV table above uses real-world data.</li>
