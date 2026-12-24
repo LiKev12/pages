@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vegas $1/$3 Playbook — scan & memorize</title>
+<style>
+:root{--bg:#0b140f;--panel:#111f18;--panel2:#16241d;--ink:#e8f3ec;--mut:#8aa89a;
+--line:#24362c;--accent:#5bbe85;--gold:#d8b45a;--red:#c75b5b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:30px;margin:.1em 0 .1em}
+h2{font-size:21px;margin:1.9em 0 .55em;border-bottom:1px solid var(--line);padding-bottom:.3em}
+h3{font-size:15px;margin:1.1em 0 .4em;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+.sub{color:var(--mut);margin:.2em 0 1.4em}
+.grid{border-collapse:collapse;margin:.4em 0}
+.gc{width:40px;height:30px;text-align:center;font-size:11px;font-weight:600;
+border:1px solid var(--bg);border-radius:3px;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:.7em 0 0;font-size:13px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:.6em 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 15px}
+.card b{color:var(--gold)}
+.barrow{display:flex;align-items:center;gap:10px;margin:5px 0}
+.bl{width:38px;color:var(--mut);font-size:13px}
+.track{flex:1;height:14px;background:var(--panel2);border-radius:7px;overflow:hidden}
+.fill{display:block;height:100%;background:linear-gradient(90deg,#0e7a43,#5bbe85)}
+.bv{width:40px;text-align:right;color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
+table.tbl{width:100%;border-collapse:collapse;margin:.5em 0;font-size:14px}
+table.tbl th,table.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:center;vertical-align:top}
+table.tbl th{background:var(--panel2);color:var(--accent);font-weight:600}
+td.lft{text-align:left}
+.mut{color:var(--mut);font-size:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:.6em 0}
+.key{background:linear-gradient(180deg,#14241b,#101c15);border:1px solid var(--accent);
+border-radius:12px;padding:18px 20px;margin:1em 0}
+.key ol{margin:.3em 0 0;padding-left:1.2em}.key li{margin:.35em 0}
+.warn{border-left:3px solid var(--gold);background:#1a1f12;padding:11px 15px;border-radius:0 8px 8px 0;margin:.5em 0;color:#e7d9b0;font-size:14px}
+.bell{width:100%;max-width:540px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin:.4em 0}
+.pill{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:2px 11px;margin:2px;font-size:13px}
+a{color:var(--accent)}
+.foot{color:var(--mut);font-size:12px;margin-top:2em;border-top:1px solid var(--line);padding-top:1em}
+</style></head>
+<body><div class="wrap">
+
+<h1>🎰 The Vegas $1/$3 Playbook</h1>
+<p class="sub">One disciplined, value-first strategy — and its honest expected value.
+Not gambling: a plan with a known edge and a known swing. Scan this before you sit down.</p>
+
+<div class="key">
+<h3 style="margin-top:0">The whole strategy in 6 lines</h3>
+<ol>
+<li><b>Raise or fold — never limp.</b> If a hand isn't good enough to raise, fold it.</li>
+<li><b>Play tighter early, wider on the button.</b> Position is the #1 lever (see grid).</li>
+<li><b>Open to $12–15</b> (+$3 per limper already in). <b>3-bet</b> only premiums.</li>
+<li><b>Bet for value, not bluffs.</b> Fish don't fold — so just bet your good hands bigger.</li>
+<li><b>Size by board:</b> ⅓-pot dry boards, ⅔-pot wet boards. Bigger pot = bigger bet.</li>
+<li><b>Fewer players → wider & bolder. More players in the pot → tighter & smaller bets.</b></li>
+</ol>
+</div>
+
+<h2>1 · The 5 things every decision depends on</h2>
+<div class="cards">
+<div class="card"><b>Position</b><br>Where you sit. Later = act with more info = play more hands. Biggest edge.</div>
+<div class="card"><b>Stack depth</b> <span class="mut">(your "economy")</span><br>Measured in big blinds. $100=33bb (short, play high-card/pairs), $300=100bb (play speculative too).</div>
+<div class="card"><b>Pot odds</b><br>Price you're getting to call. ⅓-pot bet → need 20% equity; ½ → 25%; pot → 33%.</div>
+<div class="card"><b># of players</b><br>More players left to act → tighter. More players <i>in the pot</i> → value-bet, don't bluff.</div>
+<div class="card"><b>One read</b><br>"Is this a calling station?" If yes: value-bet relentlessly, never bluff them. That's 90% of live edge.</div>
+</div>
+
+<h2>2 · Opening ranges — the chart to memorize</h2>
+<p class="sub">When it's folded to you, <b>raise</b> the colored hands, <b>fold</b> the gray.
+Color = the <b>earliest seat</b> you'd open it from (darker = play from everywhere; lighter = button only).
+Suited hands are above the diagonal, offsuit below, pairs on it.</p>
+<table class='grid'><tr><td class="gc" style="background:#0e7a43;color:#eafff3" title="AA: 6-way equity 48.69%">AA</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="AKs: 6-way equity 30.7%">AKs</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="AQs: 6-way equity 29.41%">AQs</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="AJs: 6-way equity 28.13%">AJs</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="ATs: 6-way equity 26.53%">ATs</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="A9s: 6-way equity 23.95%">A9s</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="A8s: 6-way equity 23.39%">A8s</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="A7s: 6-way equity 22.09%">A7s</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="A6s: 6-way equity 21.69%">A6s</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="A5s: 6-way equity 22.06%">A5s</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="A4s: 6-way equity 21.45%">A4s</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="A3s: 6-way equity 21.33%">A3s</td><td class="gc" style="background:#2aa15c;color:#eafff3" title="A2s: 6-way equity 20.54%">A2s</td></tr><tr><td class="gc" style="background:#0e7a43;color:#eafff3" title="AKo: 6-way equity 27.93%">AKo</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="KK: 6-way equity 42.72%">KK</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="KQs: 6-way equity 28.17%">KQs</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="KJs: 6-way equity 27.16%">KJs</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="KTs: 6-way equity 25.61%">KTs</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="K9s: 6-way equity 23.3%">K9s</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="K8s: 6-way equity 21.09%">K8s</td><td class="gc" style="background:#2aa15c;color:#eafff3" title="K7s: 6-way equity 20.52%">K7s</td><td class="gc" style="background:#2aa15c;color:#eafff3" title="K6s: 6-way equity 20.13%">K6s</td><td class="gc" style="background:#2aa15c;color:#eafff3" title="K5s: 6-way equity 19.41%">K5s</td><td class="gc" style="background:#2aa15c;color:#eafff3" title="K4s: 6-way equity 19.38%">K4s</td><td class="gc" style="background:#5bbe85;color:#07130c" title="K3s: 6-way equity 18.7%">K3s</td><td class="gc" style="background:#5bbe85;color:#07130c" title="K2s: 6-way equity 18.39%">K2s</td></tr><tr><td class="gc" style="background:#0e7a43;color:#eafff3" title="AQo: 6-way equity 25.61%">AQo</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="KQo: 6-way equity 24.84%">KQo</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="QQ: 6-way equity 38.12%">QQ</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="QJs: 6-way equity 26.05%">QJs</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="QTs: 6-way equity 25.35%">QTs</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="Q9s: 6-way equity 22.3%">Q9s</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="Q8s: 6-way equity 20.93%">Q8s</td><td class="gc" style="background:#5bbe85;color:#07130c" title="Q7s: 6-way equity 18.97%">Q7s</td><td class="gc" style="background:#5bbe85;color:#07130c" title="Q6s: 6-way equity 18.37%">Q6s</td><td class="gc" style="background:#5bbe85;color:#07130c" title="Q5s: 6-way equity 18.13%">Q5s</td><td class="gc" style="background:#9ad9b4;color:#07130c" title="Q4s: 6-way equity 17.49%">Q4s</td><td class="gc" style="background:#9ad9b4;color:#07130c" title="Q3s: 6-way equity 17.31%">Q3s</td><td class="gc" style="background:#9ad9b4;color:#07130c" title="Q2s: 6-way equity 16.76%">Q2s</td></tr><tr><td class="gc" style="background:#0e7a43;color:#eafff3" title="AJo: 6-way equity 24.35%">AJo</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="KJo: 6-way equity 23.43%">KJo</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="QJo: 6-way equity 23.07%">QJo</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="JJ: 6-way equity 33.56%">JJ</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="JTs: 6-way equity 24.9%">JTs</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="J9s: 6-way equity 22.41%">J9s</td><td class="gc" style="background:#2aa15c;color:#eafff3" title="J8s: 6-way equity 20.57%">J8s</td><td class="gc" style="background:#5bbe85;color:#07130c" title="J7s: 6-way equity 18.74%">J7s</td><td class="gc" style="background:#9ad9b4;color:#07130c" title="J6s: 6-way equity 17.51%">J6s</td><td class="gc" style="background:#9ad9b4;color:#07130c" title="J5s: 6-way equity 16.58%">J5s</td><td class="gc" style="background:#9ad9b4;color:#07130c" title="J4s: 6-way equity 16.46%">J4s</td><td class="gc" style="background:#16241d;color:#4e6358" title="J3s: 6-way equity 16.09%">J3s</td><td class="gc" style="background:#16241d;color:#4e6358" title="J2s: 6-way equity 15.71%">J2s</td></tr><tr><td class="gc" style="background:#0e7a43;color:#eafff3" title="ATo: 6-way equity 23.47%">ATo</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="KTo: 6-way equity 22.44%">KTo</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="QTo: 6-way equity 22.02%">QTo</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="JTo: 6-way equity 21.45%">JTo</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="TT: 6-way equity 30.14%">TT</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="T9s: 6-way equity 22.16%">T9s</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="T8s: 6-way equity 20.9%">T8s</td><td class="gc" style="background:#2aa15c;color:#eafff3" title="T7s: 6-way equity 19.42%">T7s</td><td class="gc" style="background:#9ad9b4;color:#07130c" title="T6s: 6-way equity 17.56%">T6s</td><td class="gc" style="background:#16241d;color:#4e6358" title="T5s: 6-way equity 16.0%">T5s</td><td class="gc" style="background:#16241d;color:#4e6358" title="T4s: 6-way equity 15.64%">T4s</td><td class="gc" style="background:#16241d;color:#4e6358" title="T3s: 6-way equity 15.1%">T3s</td><td class="gc" style="background:#16241d;color:#4e6358" title="T2s: 6-way equity 14.99%">T2s</td></tr><tr><td class="gc" style="background:#2aa15c;color:#eafff3" title="A9o: 6-way equity 20.35%">A9o</td><td class="gc" style="background:#2aa15c;color:#eafff3" title="K9o: 6-way equity 19.34%">K9o</td><td class="gc" style="background:#5bbe85;color:#07130c" title="Q9o: 6-way equity 19.06%">Q9o</td><td class="gc" style="background:#5bbe85;color:#07130c" title="J9o: 6-way equity 18.58%">J9o</td><td class="gc" style="background:#5bbe85;color:#07130c" title="T9o: 6-way equity 19.1%">T9o</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="99: 6-way equity 26.41%">99</td><td class="gc" style="background:#2aa15c;color:#eafff3" title="98s: 6-way equity 20.09%">98s</td><td class="gc" style="background:#5bbe85;color:#07130c" title="97s: 6-way equity 19.19%">97s</td><td class="gc" style="background:#9ad9b4;color:#07130c" title="96s: 6-way equity 17.68%">96s</td><td class="gc" style="background:#16241d;color:#4e6358" title="95s: 6-way equity 15.68%">95s</td><td class="gc" style="background:#16241d;color:#4e6358" title="94s: 6-way equity 14.66%">94s</td><td class="gc" style="background:#16241d;color:#4e6358" title="93s: 6-way equity 14.58%">93s</td><td class="gc" style="background:#16241d;color:#4e6358" title="92s: 6-way equity 13.68%">92s</td></tr><tr><td class="gc" style="background:#5bbe85;color:#07130c" title="A8o: 6-way equity 19.08%">A8o</td><td class="gc" style="background:#9ad9b4;color:#07130c" title="K8o: 6-way equity 17.35%">K8o</td><td class="gc" style="background:#9ad9b4;color:#07130c" title="Q8o: 6-way equity 17.02%">Q8o</td><td class="gc" style="background:#9ad9b4;color:#07130c" title="J8o: 6-way equity 16.37%">J8o</td><td class="gc" style="background:#9ad9b4;color:#07130c" title="T8o: 6-way equity 16.79%">T8o</td><td class="gc" style="background:#9ad9b4;color:#07130c" title="98o: 6-way equity 16.58%">98o</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="88: 6-way equity 24.67%">88</td><td class="gc" style="background:#5bbe85;color:#07130c" title="87s: 6-way equity 18.61%">87s</td><td class="gc" style="background:#5bbe85;color:#07130c" title="86s: 6-way equity 18.07%">86s</td><td class="gc" style="background:#16241d;color:#4e6358" title="85s: 6-way equity 15.93%">85s</td><td class="gc" style="background:#16241d;color:#4e6358" title="84s: 6-way equity 15.27%">84s</td><td class="gc" style="background:#16241d;color:#4e6358" title="83s: 6-way equity 13.32%">83s</td><td class="gc" style="background:#16241d;color:#4e6358" title="82s: 6-way equity 13.05%">82s</td></tr><tr><td class="gc" style="background:#5bbe85;color:#07130c" title="A7o: 6-way equity 18.2%">A7o</td><td class="gc" style="background:#9ad9b4;color:#07130c" title="K7o: 6-way equity 16.82%">K7o</td><td class="gc" style="background:#16241d;color:#4e6358" title="Q7o: 6-way equity 15.13%">Q7o</td><td class="gc" style="background:#16241d;color:#4e6358" title="J7o: 6-way equity 14.64%">J7o</td><td class="gc" style="background:#16241d;color:#4e6358" title="T7o: 6-way equity 14.86%">T7o</td><td class="gc" style="background:#16241d;color:#4e6358" title="97o: 6-way equity 15.4%">97o</td><td class="gc" style="background:#16241d;color:#4e6358" title="87o: 6-way equity 14.9%">87o</td><td class="gc" style="background:#0e7a43;color:#eafff3" title="77: 6-way equity 21.58%">77</td><td class="gc" style="background:#5bbe85;color:#07130c" title="76s: 6-way equity 17.92%">76s</td><td class="gc" style="background:#9ad9b4;color:#07130c" title="75s: 6-way equity 16.74%">75s</td><td class="gc" style="background:#16241d;color:#4e6358" title="74s: 6-way equity 15.8%">74s</td><td class="gc" style="background:#16241d;color:#4e6358" title="73s: 6-way equity 13.91%">73s</td><td class="gc" style="background:#16241d;color:#4e6358" title="72s: 6-way equity 12.68%">72s</td></tr><tr><td class="gc" style="background:#9ad9b4;color:#07130c" title="A6o: 6-way equity 17.38%">A6o</td><td class="gc" style="background:#16241d;color:#4e6358" title="K6o: 6-way equity 15.87%">K6o</td><td class="gc" style="background:#16241d;color:#4e6358" title="Q6o: 6-way equity 14.34%">Q6o</td><td class="gc" style="background:#16241d;color:#4e6358" title="J6o: 6-way equity 13.1%">J6o</td><td class="gc" style="background:#16241d;color:#4e6358" title="T6o: 6-way equity 13.24%">T6o</td><td class="gc" style="background:#16241d;color:#4e6358" title="96o: 6-way equity 13.84%">96o</td><td class="gc" style="background:#16241d;color:#4e6358" title="86o: 6-way equity 13.75%">86o</td><td class="gc" style="background:#16241d;color:#4e6358" title="76o: 6-way equity 14.28%">76o</td><td class="gc" style="background:#2aa15c;color:#eafff3" title="66: 6-way equity 19.78%">66</td><td class="gc" style="background:#9ad9b4;color:#07130c" title="65s: 6-way equity 16.82%">65s</td><td class="gc" style="background:#16241d;color:#4e6358" title="64s: 6-way equity 15.99%">64s</td><td class="gc" style="background:#16241d;color:#4e6358" title="63s: 6-way equity 14.63%">63s</td><td class="gc" style="background:#16241d;color:#4e6358" title="62s: 6-way equity 13.2%">62s</td></tr><tr><td class="gc" style="background:#5bbe85;color:#07130c" title="A5o: 6-way equity 18.12%">A5o</td><td class="gc" style="background:#16241d;color:#4e6358" title="K5o: 6-way equity 15.51%">K5o</td><td class="gc" style="background:#16241d;color:#4e6358" title="Q5o: 6-way equity 13.75%">Q5o</td><td class="gc" style="background:#16241d;color:#4e6358" title="J5o: 6-way equity 13.11%">J5o</td><td class="gc" style="background:#16241d;color:#4e6358" title="T5o: 6-way equity 11.61%">T5o</td><td class="gc" style="background:#16241d;color:#4e6358" title="95o: 6-way equity 11.91%">95o</td><td class="gc" style="background:#16241d;color:#4e6358" title="85o: 6-way equity 12.15%">85o</td><td class="gc" style="background:#16241d;color:#4e6358" title="75o: 6-way equity 13.17%">75o</td><td class="gc" style="background:#16241d;color:#4e6358" title="65o: 6-way equity 12.88%">65o</td><td class="gc" style="background:#5bbe85;color:#07130c" title="55: 6-way equity 18.66%">55</td><td class="gc" style="background:#9ad9b4;color:#07130c" title="54s: 6-way equity 16.43%">54s</td><td class="gc" style="background:#16241d;color:#4e6358" title="53s: 6-way equity 15.31%">53s</td><td class="gc" style="background:#16241d;color:#4e6358" title="52s: 6-way equity 13.67%">52s</td></tr><tr><td class="gc" style="background:#9ad9b4;color:#07130c" title="A4o: 6-way equity 17.61%">A4o</td><td class="gc" style="background:#16241d;color:#4e6358" title="K4o: 6-way equity 15.17%">K4o</td><td class="gc" style="background:#16241d;color:#4e6358" title="Q4o: 6-way equity 13.39%">Q4o</td><td class="gc" style="background:#16241d;color:#4e6358" title="J4o: 6-way equity 12.32%">J4o</td><td class="gc" style="background:#16241d;color:#4e6358" title="T4o: 6-way equity 11.28%">T4o</td><td class="gc" style="background:#16241d;color:#4e6358" title="94o: 6-way equity 10.33%">94o</td><td class="gc" style="background:#16241d;color:#4e6358" title="84o: 6-way equity 11.09%">84o</td><td class="gc" style="background:#16241d;color:#4e6358" title="74o: 6-way equity 11.15%">74o</td><td class="gc" style="background:#16241d;color:#4e6358" title="64o: 6-way equity 11.61%">64o</td><td class="gc" style="background:#16241d;color:#4e6358" title="54o: 6-way equity 12.26%">54o</td><td class="gc" style="background:#9ad9b4;color:#07130c" title="44: 6-way equity 17.57%">44</td><td class="gc" style="background:#16241d;color:#4e6358" title="43s: 6-way equity 14.76%">43s</td><td class="gc" style="background:#16241d;color:#4e6358" title="42s: 6-way equity 13.54%">42s</td></tr><tr><td class="gc" style="background:#9ad9b4;color:#07130c" title="A3o: 6-way equity 17.04%">A3o</td><td class="gc" style="background:#16241d;color:#4e6358" title="K3o: 6-way equity 13.86%">K3o</td><td class="gc" style="background:#16241d;color:#4e6358" title="Q3o: 6-way equity 13.03%">Q3o</td><td class="gc" style="background:#16241d;color:#4e6358" title="J3o: 6-way equity 11.78%">J3o</td><td class="gc" style="background:#16241d;color:#4e6358" title="T3o: 6-way equity 11.27%">T3o</td><td class="gc" style="background:#16241d;color:#4e6358" title="93o: 6-way equity 9.98%">93o</td><td class="gc" style="background:#16241d;color:#4e6358" title="83o: 6-way equity 9.34%">83o</td><td class="gc" style="background:#16241d;color:#4e6358" title="73o: 6-way equity 10.23%">73o</td><td class="gc" style="background:#16241d;color:#4e6358" title="63o: 6-way equity 10.63%">63o</td><td class="gc" style="background:#16241d;color:#4e6358" title="53o: 6-way equity 11.43%">53o</td><td class="gc" style="background:#16241d;color:#4e6358" title="43o: 6-way equity 10.65%">43o</td><td class="gc" style="background:#9ad9b4;color:#07130c" title="33: 6-way equity 16.32%">33</td><td class="gc" style="background:#16241d;color:#4e6358" title="32s: 6-way equity 13.2%">32s</td></tr><tr><td class="gc" style="background:#9ad9b4;color:#07130c" title="A2o: 6-way equity 16.37%">A2o</td><td class="gc" style="background:#16241d;color:#4e6358" title="K2o: 6-way equity 13.96%">K2o</td><td class="gc" style="background:#16241d;color:#4e6358" title="Q2o: 6-way equity 12.21%">Q2o</td><td class="gc" style="background:#16241d;color:#4e6358" title="J2o: 6-way equity 11.53%">J2o</td><td class="gc" style="background:#16241d;color:#4e6358" title="T2o: 6-way equity 10.52%">T2o</td><td class="gc" style="background:#16241d;color:#4e6358" title="92o: 6-way equity 9.57%">92o</td><td class="gc" style="background:#16241d;color:#4e6358" title="82o: 6-way equity 9.34%">82o</td><td class="gc" style="background:#16241d;color:#4e6358" title="72o: 6-way equity 8.4%">72o</td><td class="gc" style="background:#16241d;color:#4e6358" title="62o: 6-way equity 9.13%">62o</td><td class="gc" style="background:#16241d;color:#4e6358" title="52o: 6-way equity 9.98%">52o</td><td class="gc" style="background:#16241d;color:#4e6358" title="42o: 6-way equity 9.68%">42o</td><td class="gc" style="background:#16241d;color:#4e6358" title="32o: 6-way equity 9.07%">32o</td><td class="gc" style="background:#16241d;color:#4e6358" title="22: 6-way equity 15.68%">22</td></tr></table>
+<div class="legend">
+<span><i class="sw" style="background:#0e7a43"></i>Open from UTG (anywhere)</span>
+<span><i class="sw" style="background:#2aa15c"></i>from HJ+</span>
+<span><i class="sw" style="background:#5bbe85"></i>from CO+</span>
+<span><i class="sw" style="background:#9ad9b4"></i>Button only</span>
+<span><i class="sw" style="background:#16241d;border:1px solid #2c4236"></i>Fold</span>
+</div>
+<h3>How wide each seat opens</h3>
+<div class="barrow"><span class="bl">UTG</span><span class="track"><span class="fill" style="width:36%"></span></span><span class="bv">20%</span></div><div class="barrow"><span class="bl">HJ</span><span class="track"><span class="fill" style="width:44%"></span></span><span class="bv">25%</span></div><div class="barrow"><span class="bl">CO</span><span class="track"><span class="fill" style="width:60%"></span></span><span class="bv">34%</span></div><div class="barrow"><span class="bl">BTN</span><span class="track"><span class="fill" style="width:84%"></span></span><span class="bv">47%</span></div><div class="barrow"><span class="bl">SB</span><span class="track"><span class="fill" style="width:18%"></span></span><span class="bv">10%</span></div>
+<div class="warn"><b>Small blind caveat:</b> real GTO opens the SB much wider (~33%, raise-or-fold vs the lone big blind).
+Our model plays it conservatively (~10%) — tighten-is-safe, but feel free to add more suited/broadway hands when folded to you in the SB.</div>
+
+<h2>3 · How much to bet</h2>
+<table class="tbl">
+<tr><th>Bet size</th><th>You're giving them</th><th>Use it when…</th></tr>
+<tr><td>⅓ pot</td><td>20% odds (tight)</td><td>Dry/safe boards, thin value, protecting a check-range</td></tr>
+<tr><td>½ pot</td><td>25% odds</td><td>Standard default, most value bets</td></tr>
+<tr><td>⅔–¾ pot</td><td>~29–30% odds</td><td>Wet/draw-heavy boards, strong hands that want action</td></tr>
+<tr><td>Pot+</td><td>33%+ odds</td><td>Nutted hands vs a station who'll pay; big draws</td></tr>
+</table>
+<p class="mut">Rule of thumb: the <b>bigger</b> the bet, the <b>more</b> it should be either the nuts or (later, when you add bluffs) air — big bets are polarizing. As a beginner: big bet = you have it.</p>
+
+<h2>4 · Adjusting for the table</h2>
+<div class="cards">
+<div class="card"><b>Full ring (9-handed)</b> — the usual live Vegas game<br>
+Tighten the early seats: full-ring UTG ≈ <i>half</i> your 6-max UTG range. Button barely changes. More players behind = more likely someone has a hand.</div>
+<div class="card"><b>Short-handed (3–4 players)</b><br>Play much wider, attack blinds relentlessly, position matters even more.</div>
+<div class="card"><b>Multiway pots (3+ see the flop)</b><br>Value-bet <i>smaller</i>, bluff almost never, and tighten up — someone usually has a piece. A pair that's great heads-up is weak 4-way.</div>
+<div class="card"><b>Short stack ($100 / 33bb)</b><br>Drop suited connectors & small pairs (bad implied odds). Play high cards and pairs, get it in faster. Deeper = more speculative hands.</div>
+</div>
+
+<h2>5 · The honest EV &amp; variance — your "light at the end of the tunnel"</h2>
+<p class="sub">Numbers below are anchored to <b>real-world measured live $1/$3 data</b>
+(SD ≈ 100 bb/100), not our lightweight sim. $3 big blind, 30 hands/hour, $300 buy-in.</p>
+<table class="tbl">
+<tr><th>If you play like…</th><th>4-hour session (~120 hands)</th><th>A weekend (~400 hands)</th></tr>
+<tr><td class='lft'>Careful beginner (this strategy, no leaks)<br><span class='mut'>3 bb/100 = +$9/100 hands</span></td><td>+$11<br><span class='mut'>1SD -$318..+$339</span><br><span class='mut'>P(down) 49%</span></td><td>+$36<br><span class='mut'>1SD -$564..+$636</span><br><span class='mut'>P(down) 48%</span></td></tr><tr><td class='lft'>Solid disciplined reg<br><span class='mut'>8 bb/100 = +$24/100 hands</span></td><td>+$29<br><span class='mut'>1SD -$300..+$357</span><br><span class='mut'>P(down) 47%</span></td><td>+$96<br><span class='mut'>1SD -$504..+$696</span><br><span class='mut'>P(down) 44%</span></td></tr><tr><td class='lft'>Table full of fish, you adjust well<br><span class='mut'>15 bb/100 = +$45/100 hands</span></td><td>+$54<br><span class='mut'>1SD -$275..+$383</span><br><span class='mut'>P(down) 43%</span></td><td>+$180<br><span class='mut'>1SD -$420..+$780</span><br><span class='mut'>P(down) 38%</span></td></tr>
+</table>
+<h3>What a realistic weekend looks like (at +8 bb/100)</h3>
+<svg viewBox="0 0 520 150" class="bell" role="img" aria-label="weekend result distribution at 8 bb/100">
+  <line x1="20" y1="126" x2="500" y2="126" stroke="#2c4236"/>
+  <path d="M20.0,125.4 L24.0,125.2 L28.0,125.1 L32.0,125.0 L36.0,124.8 L40.0,124.6 L44.0,124.3 L48.0,124.0 L52.0,123.7 L56.0,123.4 L60.0,123.0 L64.0,122.5 L68.0,122.0 L72.0,121.4 L76.0,120.8 L80.0,120.0 L84.0,119.2 L88.0,118.4 L92.0,117.4 L96.0,116.3 L100.0,115.1 L104.0,113.8 L108.0,112.4 L112.0,110.9 L116.0,109.2 L120.0,107.4 L124.0,105.5 L128.0,103.5 L132.0,101.3 L136.0,99.0 L140.0,96.5 L144.0,93.9 L148.0,91.2 L152.0,88.4 L156.0,85.5 L160.0,82.4 L164.0,79.3 L168.0,76.0 L172.0,72.7 L176.0,69.4 L180.0,66.0 L184.0,62.6 L188.0,59.1 L192.0,55.7 L196.0,52.3 L200.0,49.0 L204.0,45.8 L208.0,42.6 L212.0,39.6 L216.0,36.8 L220.0,34.1 L224.0,31.5 L228.0,29.2 L232.0,27.1 L236.0,25.3 L240.0,23.7 L244.0,22.4 L248.0,21.3 L252.0,20.6 L256.0,20.2 L260.0,20.0 L264.0,20.2 L268.0,20.6 L272.0,21.3 L276.0,22.4 L280.0,23.7 L284.0,25.3 L288.0,27.1 L292.0,29.2 L296.0,31.5 L300.0,34.1 L304.0,36.8 L308.0,39.6 L312.0,42.6 L316.0,45.8 L320.0,49.0 L324.0,52.3 L328.0,55.7 L332.0,59.1 L336.0,62.6 L340.0,66.0 L344.0,69.4 L348.0,72.7 L352.0,76.0 L356.0,79.3 L360.0,82.4 L364.0,85.5 L368.0,88.4 L372.0,91.2 L376.0,93.9 L380.0,96.5 L384.0,99.0 L388.0,101.3 L392.0,103.5 L396.0,105.5 L400.0,107.4 L404.0,109.2 L408.0,110.9 L412.0,112.4 L416.0,113.8 L420.0,115.1 L424.0,116.3 L428.0,117.4 L432.0,118.4 L436.0,119.2 L440.0,120.0 L444.0,120.8 L448.0,121.4 L452.0,122.0 L456.0,122.5 L460.0,123.0 L464.0,123.4 L468.0,123.7 L472.0,124.0 L476.0,124.3 L480.0,124.6 L484.0,124.8 L488.0,125.0 L492.0,125.1 L496.0,125.2 L500.0,125.4" fill="none" stroke="#5bbe85" stroke-width="2"/>
+  <line x1="248.0" y1="18" x2="248.0" y2="126" stroke="#c75b5b" stroke-dasharray="4 3"/>
+  <text x="248.0" y="13" fill="#e8a0a0" font-size="10" text-anchor="middle">break even</text>
+  <line x1="260.0" y1="30" x2="260.0" y2="126" stroke="#9ad9b4"/>
+  <text x="260.0" y="27" fill="#9ad9b4" font-size="10" text-anchor="middle">avg +$96</text>
+  <text x="185.0" y="139" fill="#8aa89a" font-size="9" text-anchor="middle">-$504</text>
+  <text x="335.0" y="139" fill="#8aa89a" font-size="9" text-anchor="middle">+$696</text>
+</svg>
+<div class="warn"><b>Read this twice:</b> even as a <i>winning</i> player, you'll have a <b>losing weekend ~40% of the time.</b>
+The edge is small and real; the swing is large. Success = playing the strategy correctly, <b>not</b> any one trip's result.
+Bring <b>3–5 buy-ins</b> ($900–$1,500) you can afford to lose, and never add money you can't.</div>
+
+<h2>6 · What our simulation actually proved</h2>
+<p class="sub">Our 6-max engine (millions of hands, 95% confidence intervals) is trusted for
+<b>structure</b>, not dollar amounts. The robust findings:</p>
+<div class="cards">
+<div class="card"><b>Position is worth money ✅</b><br>Same cards, the button out-earns UTG by <b>~30 bb/100</b> — and the gap grows vs tougher tables.</div>
+<div class="card"><b>Widening late helps ✅</b><br>Loosening on the button adds <b>~7 bb/100</b> over playing one fixed range everywhere.</div>
+<div class="card"><b>Value beats bluffing vs fish ✅</b><br>Our value-only hero profits at every table; bluff-heavy styles (maniac/LAG) got destroyed.</div>
+<div class="card"><b>"Never limp" is table-dependent ⚠️</b><br>Against pure calling stations limping isn't punished much; the rule earns its keep vs thinking players. Raise-or-fold is still the simplest winning habit.</div>
+</div>
+
+<h2>7 · Honest caveats</h2>
+<ul>
+<li>These are <b>exploitative</b> ranges for <b>soft live tables</b>, not unbeatable GTO.</li>
+<li>Our sim's postflop model is simplified — we trust its <b>direction</b>, not its exact bb/100, which is why the EV table above uses real-world data.</li>
+<li><b>No bluffing</b> is baked in on purpose (beginner-friendly, and correct vs fish). It leaves a little EV on the table vs good players — an advanced layer for later.</li>
+<li><b>Rake</b> (the house's cut, ~10% to a $5–7 cap per pot) quietly eats small-pot edges — another reason to play fewer, bigger pots with strong hands.</li>
+</ul>
+
+<div class="foot">
+Built from the <code>poker</code> simulation project · ranges cross-checked against standard 6-max GTO charts
+(PokerSkill, Upswing, GTO Wizard) · EV/variance from measured live-cash data ·
+companions: <a href="poker-study-guide.html">study guide</a> ·
+<a href="poker-preflop-equity.html">equity explorer</a> ·
+<a href="poker-strategy-sim.html">strategy sim</a>.
+Educational only — play within a bankroll you can afford to lose.
+</div>
+
+</div></body></html>
