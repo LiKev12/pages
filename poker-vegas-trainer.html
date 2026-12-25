@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vegas Poker Trainer</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--ink:#e8edf2;--mut:#8a93a2;--accent:#5bbe85;
+        --line:#262b34;--red:#e8687a;--good:#2f7d4f;--bad:#b4453a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+       display:flex;justify-content:center;padding:16px}
+  .wrap{width:100%;max-width:560px}
+  h1{font-size:19px;margin:0 0 2px}
+  .sub{color:var(--mut);font-size:13px;margin:0 0 14px}
+  .sub a{color:var(--accent);text-decoration:none}
+  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tab{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;
+       padding:9px 6px;text-align:center;cursor:pointer;font-size:13px;font-weight:600;color:var(--mut)}
+  .tab.on{color:var(--ink);border-color:var(--accent);background:#14241c}
+  .tab .b{display:block;font-size:11px;font-weight:500;color:var(--mut);margin-top:2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+        padding:22px 20px;min-height:230px;display:flex;flex-direction:column}
+  .prompt{font-size:15px;color:var(--mut);margin-bottom:6px}
+  .hero{font-size:30px;font-weight:800;letter-spacing:.5px;margin:10px 0 4px;text-align:center}
+  .note{text-align:center;color:var(--mut);font-size:13px;margin-bottom:16px}
+  .cardsvg{font-size:46px;text-align:center;margin:6px 0 2px;letter-spacing:6px}
+  .spade{color:var(--ink)} .heart{color:var(--red)}
+  .spacer{flex:1}
+  .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  button{font:inherit;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;color:#fff;font-weight:600}
+  .raise{background:#2f7d4f}.fold{background:#5a6472}
+  .check{background:#2f6d9a}.next{background:#2a3240;color:var(--ink)}
+  input[type=number]{font:inherit;width:120px;text-align:center;padding:11px;border-radius:10px;
+       border:1px solid var(--line);background:#0f1319;color:var(--ink)}
+  .fb{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:14px;display:none}
+  .fb.ok{background:#12271b;border:1px solid #2f7d4f;color:#bfe9cd;display:block}
+  .fb.no{background:#2a1515;border:1px solid #b4453a;color:#f1c2c2;display:block}
+  .stat{color:var(--mut);font-size:12px;margin-top:12px;display:flex;justify-content:space-between}
+  .stat a{color:var(--mut)}
+  .done{color:var(--accent);font-weight:700;text-align:center;font-size:17px;margin:auto 0}
+</style></head>
+<body><div class="wrap">
+  <h1>🃏 Vegas Poker Trainer</h1>
+  <p class="sub">Spaced-repetition drills · progress saves to this browser ·
+     <a href="poker-vegas-playbook.html">the full playbook →</a></p>
+  <div class="tabs" id="tabs">
+    <div class="tab" data-m="preflop">Preflop<span class="b" id="b-preflop"></span></div>
+    <div class="tab" data-m="potodds">Pot odds<span class="b" id="b-potodds"></span></div>
+    <div class="tab" data-m="outs">Outs → %<span class="b" id="b-outs"></span></div>
+  </div>
+  <div class="card" id="card"></div>
+  <div class="stat">
+    <span id="stat"></span>
+    <a href="#" id="reset">reset this deck</a>
+  </div>
+</div>
+<script>/*
+ * srs.js — a small, dependency-free spaced-repetition engine.
+ *
+ * Generalized from Kevin's original Python SRS (SuperMemo-2 CLI, 2022). Same
+ * SM-2 math, now runtime-portable: runs in the browser (persists to
+ * localStorage) and in Node (for tests / deck tooling). Domain projects
+ * (poker, chess, …) generate a deck of cards and hand them to a Session; this
+ * engine does the scheduling.
+ *
+ * Model (mirrors the original front/back card + per-strategy state split):
+ *   card  = { id, ...domain fields }           // content; supplied by the domain
+ *   state = { due, phase, step, reps, ease,     // review strategy; owned here
+ *             intervalDays, lapses, reviews, correct, lastGrade }
+ *
+ * Algorithm: SM-2 for mature (review) cards, with Anki-style learning steps so
+ * a freshly-missed card resurfaces within the same session instead of jumping
+ * straight to a 1-day interval. Grades are SM-2 q in 0..5; GRADES names the
+ * four buttons a UI usually shows.
+ *
+ * UMD: attaches to window.SRS in a browser, module.exports in Node.
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.SRS = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  var MIN = 60 * 1000, DAY = 24 * 60 * MIN;
+
+  // Sensible, standard defaults. Every knob is overridable per deck.
+  var DEFAULTS = {
+    learningStepsMin: [1, 10],   // minutes: a new/lapsed card steps through these…
+    graduatingIntervalDays: 1,   // …then graduates to this interval on "good"
+    easyIntervalDays: 4,         // "easy" graduates straight to here
+    startEase: 2.5,              // initial ease factor (EF)
+    minEase: 1.3,                // ease floor
+    hardFactor: 1.2,             // interval multiplier on "hard"
+    easyBonus: 1.3,              // extra interval multiplier on "easy"
+    lapseEasePenalty: 0.2,       // ease drop when a review card is missed
+    maxIntervalDays: 365,
+    maxNewPerSession: 20         // how many unseen cards a session introduces
+  };
+
+  // Named grades → SM-2 q. Correct == q >= 3 (matches the original).
+  var GRADES = { again: 0, hard: 3, good: 4, easy: 5 };
+
+  function clampEase(e, cfg) { return e < cfg.minEase ? cfg.minEase : e; }
+  function round(x) { return Math.round(x); }
+
+  function newState(now) {
+    return {
+      due: now, phase: "new", step: 0, reps: 0, ease: DEFAULTS.startEase,
+      intervalDays: 0, lapses: 0, reviews: 0, correct: 0, lastGrade: null
+    };
+  }
+
+  // SM-2 ease update (identical formula to the original Python _algo_supermemo2).
+  function updateEase(ease, q, cfg) {
+    return clampEase(ease + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)), cfg);
+  }
+
+  /*
+   * grade(state, q, cfg, now) -> new state  (pure; does not mutate input)
+   * q: 0..5. Correct is q>=3. Learning/relearning cards walk the step ladder;
+   * review cards grow by SM-2 and lapse to relearning on a miss.
+   */
+  function grade(state, q, cfg, now) {
+    cfg = Object.assign({}, DEFAULTS, cfg || {});
+    now = now || Date.now();
+    var s = Object.assign({}, state);
+    var correct = q >= 3;
+    s.reviews += 1;
+    if (correct) s.correct += 1;
+    s.lastGrade = q;
+
+    var steps = cfg.learningStepsMin;
+
+    if (s.phase === "new" || s.phase === "learning" || s.phase === "relearning") {
+      if (!correct) {                       // "again": back to the first step
+        s.phase = s.phase === "relearning" ? "relearning" : "learning";
+        s.step = 0;
+        s.due = now + steps[0] * MIN;
+      } else if (q === GRADES.easy) {        // "easy": graduate immediately
+        s.phase = "review"; s.reps = 1;
+        s.intervalDays = cfg.easyIntervalDays;
+        s.due = now + s.intervalDays * DAY;
+      } else {                               // "good"/"hard": advance a step
+        s.step += 1;
+        if (s.step >= steps.length) {        // graduate
+          s.phase = "review"; s.reps = 1;
+          s.intervalDays = cfg.graduatingIntervalDays;
+          s.due = now + s.intervalDays * DAY;
+        } else {
+          s.phase = "learning";
+          s.due = now + steps[s.step] * MIN;
+        }
+      }
+      return s;
+    }
+
+    // phase === "review"
+    if (!correct) {                          // lapse
+      s.lapses += 1; s.reps = 0;
+      s.ease = clampEase(s.ease - cfg.lapseEasePenalty, cfg);
+      s.phase = "relearning"; s.step = 0;
+      s.intervalDays = 1;
+      s.due = now + steps[0] * MIN;
+      return s;
+    }
+    var factor = q === GRADES.hard ? cfg.hardFactor
+               : q === GRADES.easy ? s.ease * cfg.easyBonus
+               : s.ease;
+    s.intervalDays = Math.min(cfg.maxIntervalDays, Math.max(1, round(s.intervalDays * factor)));
+    s.ease = updateEase(s.ease, q, cfg);
+    s.reps += 1;
+    s.due = now + s.intervalDays * DAY;
+    return s;
+  }
+
+  function isDue(state, now) { return !!state && state.due <= (now || Date.now()); }
+
+  // Ordered review queue: due review/learning cards first (soonest due), then up
+  // to maxNew unseen cards. `cards` is an array of {id,...}; stateMap is id->state.
+  function buildQueue(cards, stateMap, cfg, now, opts) {
+    cfg = Object.assign({}, DEFAULTS, cfg || {});
+    now = now || Date.now();
+    var maxNew = (opts && opts.maxNew != null) ? opts.maxNew : cfg.maxNewPerSession;
+    var due = [], fresh = [];
+    for (var i = 0; i < cards.length; i++) {
+      var id = cards[i].id, st = stateMap[id];
+      if (!st) { if (fresh.length < maxNew) fresh.push(id); }
+      else if (st.due <= now) due.push(id);
+    }
+    due.sort(function (a, b) { return stateMap[a].due - stateMap[b].due; });
+    return due.concat(fresh);
+  }
+
+  // Aggregate counts for a deck's state map.
+  function summary(cards, stateMap, now) {
+    now = now || Date.now();
+    var seen = 0, reviews = 0, correct = 0, dueNow = 0, newLeft = 0, mature = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var st = stateMap[cards[i].id];
+      if (!st) { newLeft += 1; continue; }
+      seen += 1; reviews += st.reviews; correct += st.correct;
+      if (st.due <= now) dueNow += 1;
+      if (st.phase === "review" && st.intervalDays >= 21) mature += 1;
+    }
+    return {
+      total: cards.length, seen: seen, newLeft: newLeft, dueNow: dueNow,
+      mature: mature, reviews: reviews, correct: correct,
+      accuracy: reviews ? correct / reviews : null
+    };
+  }
+
+  // localStorage-backed state store (no-op safe when storage is unavailable).
+  function Store(deckName, backend) {
+    this.key = "srs:" + deckName;
+    this.backend = backend || (typeof localStorage !== "undefined" ? localStorage : null);
+  }
+  Store.prototype.load = function () {
+    if (!this.backend) return {};
+    try { return JSON.parse(this.backend.getItem(this.key) || "{}"); }
+    catch (e) { return {}; }
+  };
+  Store.prototype.save = function (stateMap) {
+    if (!this.backend) return;
+    try { this.backend.setItem(this.key, JSON.stringify(stateMap)); } catch (e) {}
+  };
+  Store.prototype.reset = function () { if (this.backend) try { this.backend.removeItem(this.key); } catch (e) {} };
+
+  /*
+   * Session — the thing a trainer UI drives.
+   *   var s = new SRS.Session("poker__outs_equity", cards, { maxNewPerSession: 15 });
+   *   var card = s.current();           // the card to show, or null if done
+   *   var fb   = s.answer(SRS.GRADES.good);  // grade it; returns {done, correct}
+   * Missed cards are re-queued a few positions later so you re-see them this
+   * session (immediate reinforcement) on top of their long-term SM-2 schedule.
+   */
+  function Session(deckName, cards, cfg, opts) {
+    this.cfg = Object.assign({}, DEFAULTS, cfg || {});
+    this.cards = {};
+    for (var i = 0; i < cards.length; i++) this.cards[cards[i].id] = cards[i];
+    this.cardList = cards.slice();
+    this.store = new Store(deckName, opts && opts.backend);
+    this.states = this.store.load();
+    this.requeueGap = (opts && opts.requeueGap != null) ? opts.requeueGap : 4;
+    this.rebuild();
+  }
+  Session.prototype.rebuild = function (now) {
+    this.queue = buildQueue(this.cardList, this.states, this.cfg, now,
+                            { maxNew: this.cfg.maxNewPerSession });
+    return this;
+  };
+  Session.prototype.current = function () {
+    return this.queue.length ? this.cards[this.queue[0]] : null;
+  };
+  Session.prototype.remaining = function () { return this.queue.length; };
+  Session.prototype.answer = function (q, now) {
+    now = now || Date.now();
+    if (!this.queue.length) return { done: true, correct: null };
+    var id = this.queue.shift();
+    var st = this.states[id] || newState(now);
+    this.states[id] = grade(st, q, this.cfg, now);
+    this.store.save(this.states);
+    var correct = q >= 3;
+    if (!correct) {                                   // re-see it this session
+      var at = Math.min(this.queue.length, this.requeueGap);
+      this.queue.splice(at, 0, id);
+    }
+    return { done: this.queue.length === 0, correct: correct };
+  };
+  Session.prototype.summary = function (now) { return summary(this.cardList, this.states, now); };
+  Session.prototype.reset = function () { this.store.reset(); this.states = {}; return this.rebuild(); };
+
+  return {
+    DAY: DAY, MIN: MIN, DEFAULTS: DEFAULTS, GRADES: GRADES,
+    newState: newState, grade: grade, isDue: isDue, updateEase: updateEase,
+    buildQueue: buildQueue, summary: summary, Store: Store, Session: Session,
+    version: "1.0.0"
+  };
+});
+</script>
+<script>
+var DECKS = {"preflop":{"name":"poker__preflop_ranges","cards":[{"id":"pf:UTG:AA","pos":"UTG","hand":"AA","raise":true},{"id":"pf:UTG:KK","pos":"UTG","hand":"KK","raise":true},{"id":"pf:UTG:QQ","pos":"UTG","hand":"QQ","raise":true},{"id":"pf:UTG:JJ","pos":"UTG","hand":"JJ","raise":true},{"id":"pf:UTG:AKs","pos":"UTG","hand":"AKs","raise":true},{"id":"pf:UTG:TT","pos":"UTG","hand":"TT","raise":true},{"id":"pf:UTG:AQs","pos":"UTG","hand":"AQs","raise":true},{"id":"pf:UTG:KQs","pos":"UTG","hand":"KQs","raise":true},{"id":"pf:UTG:AJs","pos":"UTG","hand":"AJs","raise":true},{"id":"pf:UTG:AKo","pos":"UTG","hand":"AKo","raise":true},{"id":"pf:UTG:KJs","pos":"UTG","hand":"KJs","raise":true},{"id":"pf:UTG:ATs","pos":"UTG","hand":"ATs","raise":true},{"id":"pf:UTG:99","pos":"UTG","hand":"99","raise":true},{"id":"pf:UTG:QJs","pos":"UTG","hand":"QJs","raise":true},{"id":"pf:UTG:KTs","pos":"UTG","hand":"KTs","raise":true},{"id":"pf:UTG:AQo","pos":"UTG","hand":"AQo","raise":true},{"id":"pf:UTG:QTs","pos":"UTG","hand":"QTs","raise":true},{"id":"pf:UTG:JTs","pos":"UTG","hand":"JTs","raise":true},{"id":"pf:UTG:KQo","pos":"UTG","hand":"KQo","raise":true},{"id":"pf:UTG:88","pos":"UTG","hand":"88","raise":true},{"id":"pf:UTG:AJo","pos":"UTG","hand":"AJo","raise":true},{"id":"pf:UTG:A9s","pos":"UTG","hand":"A9s","raise":true},{"id":"pf:UTG:ATo","pos":"UTG","hand":"ATo","raise":true},{"id":"pf:UTG:KJo","pos":"UTG","hand":"KJo","raise":true},{"id":"pf:UTG:A8s","pos":"UTG","hand":"A8s","raise":true},{"id":"pf:UTG:K9s","pos":"UTG","hand":"K9s","raise":true},{"id":"pf:UTG:QJo","pos":"UTG","hand":"QJo","raise":true},{"id":"pf:UTG:KTo","pos":"UTG","hand":"KTo","raise":true},{"id":"pf:UTG:J9s","pos":"UTG","hand":"J9s","raise":true},{"id":"pf:UTG:Q9s","pos":"UTG","hand":"Q9s","raise":true},{"id":"pf:UTG:T9s","pos":"UTG","hand":"T9s","raise":true},{"id":"pf:UTG:A7s","pos":"UTG","hand":"A7s","raise":true},{"id":"pf:UTG:A5s","pos":"UTG","hand":"A5s","raise":true},{"id":"pf:UTG:QTo","pos":"UTG","hand":"QTo","raise":true},{"id":"pf:UTG:A6s","pos":"UTG","hand":"A6s","raise":true},{"id":"pf:UTG:77","pos":"UTG","hand":"77","raise":true},{"id":"pf:UTG:A4s","pos":"UTG","hand":"A4s","raise":true},{"id":"pf:UTG:JTo","pos":"UTG","hand":"JTo","raise":true},{"id":"pf:UTG:A3s","pos":"UTG","hand":"A3s","raise":true},{"id":"pf:UTG:K8s","pos":"UTG","hand":"K8s","raise":true},{"id":"pf:UTG:Q8s","pos":"UTG","hand":"Q8s","raise":true},{"id":"pf:UTG:T8s","pos":"UTG","hand":"T8s","raise":true},{"id":"pf:UTG:J8s","pos":"UTG","hand":"J8s","raise":false},{"id":"pf:UTG:A2s","pos":"UTG","hand":"A2s","raise":false},{"id":"pf:UTG:K7s","pos":"UTG","hand":"K7s","raise":false},{"id":"pf:UTG:A9o","pos":"UTG","hand":"A9o","raise":false},{"id":"pf:UTG:K6s","pos":"UTG","hand":"K6s","raise":false},{"id":"pf:UTG:98s","pos":"UTG","hand":"98s","raise":false},{"id":"pf:UTG:66","pos":"UTG","hand":"66","raise":false},{"id":"pf:UTG:T7s","pos":"UTG","hand":"T7s","raise":false},{"id":"pf:UTG:K5s","pos":"UTG","hand":"K5s","raise":false},{"id":"pf:UTG:K4s","pos":"UTG","hand":"K4s","raise":false},{"id":"pf:UTG:K9o","pos":"UTG","hand":"K9o","raise":false},{"id":"pf:UTG:97s","pos":"UTG","hand":"97s","raise":false},{"id":"pf:UTG:T9o","pos":"UTG","hand":"T9o","raise":false},{"id":"pf:UTG:A8o","pos":"UTG","hand":"A8o","raise":false},{"id":"pf:UTG:Q9o","pos":"UTG","hand":"Q9o","raise":false},{"id":"pf:UTG:Q7s","pos":"UTG","hand":"Q7s","raise":false},{"id":"pf:UTG:J7s","pos":"UTG","hand":"J7s","raise":false},{"id":"pf:UTG:K3s","pos":"UTG","hand":"K3s","raise":false},{"id":"pf:UTG:55","pos":"UTG","hand":"55","raise":false},{"id":"pf:UTG:87s","pos":"UTG","hand":"87s","raise":false},{"id":"pf:UTG:J9o","pos":"UTG","hand":"J9o","raise":false},{"id":"pf:UTG:K2s","pos":"UTG","hand":"K2s","raise":false},{"id":"pf:UTG:Q6s","pos":"UTG","hand":"Q6s","raise":false},{"id":"pf:UTG:A7o","pos":"UTG","hand":"A7o","raise":false},{"id":"pf:UTG:Q5s","pos":"UTG","hand":"Q5s","raise":false},{"id":"pf:UTG:A5o","pos":"UTG","hand":"A5o","raise":false},{"id":"pf:UTG:86s","pos":"UTG","hand":"86s","raise":false},{"id":"pf:UTG:76s","pos":"UTG","hand":"76s","raise":false},{"id":"pf:UTG:96s","pos":"UTG","hand":"96s","raise":false},{"id":"pf:UTG:A4o","pos":"UTG","hand":"A4o","raise":false},{"id":"pf:UTG:44","pos":"UTG","hand":"44","raise":false},{"id":"pf:UTG:T6s","pos":"UTG","hand":"T6s","raise":false},{"id":"pf:UTG:J6s","pos":"UTG","hand":"J6s","raise":false},{"id":"pf:UTG:Q4s","pos":"UTG","hand":"Q4s","raise":false},{"id":"pf:UTG:A6o","pos":"UTG","hand":"A6o","raise":false},{"id":"pf:UTG:K8o","pos":"UTG","hand":"K8o","raise":false},{"id":"pf:UTG:Q3s","pos":"UTG","hand":"Q3s","raise":false},{"id":"pf:UTG:A3o","pos":"UTG","hand":"A3o","raise":false},{"id":"pf:UTG:Q8o","pos":"UTG","hand":"Q8o","raise":false},{"id":"pf:UTG:K7o","pos":"UTG","hand":"K7o","raise":false},{"id":"pf:UTG:65s","pos":"UTG","hand":"65s","raise":false},{"id":"pf:UTG:T8o","pos":"UTG","hand":"T8o","raise":false},{"id":"pf:UTG:Q2s","pos":"UTG","hand":"Q2s","raise":false},{"id":"pf:UTG:75s","pos":"UTG","hand":"75s","raise":false},{"id":"pf:UTG:J5s","pos":"UTG","hand":"J5s","raise":false},{"id":"pf:UTG:98o","pos":"UTG","hand":"98o","raise":false},{"id":"pf:UTG:J4s","pos":"UTG","hand":"J4s","raise":false},{"id":"pf:UTG:54s","pos":"UTG","hand":"54s","raise":false},{"id":"pf:UTG:J8o","pos":"UTG","hand":"J8o","raise":false},{"id":"pf:UTG:A2o","pos":"UTG","hand":"A2o","raise":false},{"id":"pf:UTG:33","pos":"UTG","hand":"33","raise":false},{"id":"pf:UTG:J3s","pos":"UTG","hand":"J3s","raise":false},{"id":"pf:UTG:T5s","pos":"UTG","hand":"T5s","raise":false},{"id":"pf:UTG:64s","pos":"UTG","hand":"64s","raise":false},{"id":"pf:UTG:85s","pos":"UTG","hand":"85s","raise":false},{"id":"pf:UTG:K6o","pos":"UTG","hand":"K6o","raise":false},{"id":"pf:UTG:74s","pos":"UTG","hand":"74s","raise":false},{"id":"pf:UTG:J2s","pos":"UTG","hand":"J2s","raise":false},{"id":"pf:UTG:95s","pos":"UTG","hand":"95s","raise":false},{"id":"pf:UTG:22","pos":"UTG","hand":"22","raise":false},{"id":"pf:UTG:T4s","pos":"UTG","hand":"T4s","raise":false},{"id":"pf:UTG:K5o","pos":"UTG","hand":"K5o","raise":false},{"id":"pf:UTG:97o","pos":"UTG","hand":"97o","raise":false},{"id":"pf:UTG:53s","pos":"UTG","hand":"53s","raise":false},{"id":"pf:UTG:84s","pos":"UTG","hand":"84s","raise":false},{"id":"pf:UTG:K4o","pos":"UTG","hand":"K4o","raise":false},{"id":"pf:UTG:Q7o","pos":"UTG","hand":"Q7o","raise":false},{"id":"pf:UTG:T3s","pos":"UTG","hand":"T3s","raise":false},{"id":"pf:UTG:T2s","pos":"UTG","hand":"T2s","raise":false},{"id":"pf:UTG:87o","pos":"UTG","hand":"87o","raise":false},{"id":"pf:UTG:T7o","pos":"UTG","hand":"T7o","raise":false},{"id":"pf:UTG:43s","pos":"UTG","hand":"43s","raise":false},{"id":"pf:UTG:94s","pos":"UTG","hand":"94s","raise":false},{"id":"pf:UTG:J7o","pos":"UTG","hand":"J7o","raise":false},{"id":"pf:UTG:63s","pos":"UTG","hand":"63s","raise":false},{"id":"pf:UTG:93s","pos":"UTG","hand":"93s","raise":false},{"id":"pf:UTG:Q6o","pos":"UTG","hand":"Q6o","raise":false},{"id":"pf:UTG:76o","pos":"UTG","hand":"76o","raise":false},{"id":"pf:UTG:K2o","pos":"UTG","hand":"K2o","raise":false},{"id":"pf:UTG:73s","pos":"UTG","hand":"73s","raise":false},{"id":"pf:UTG:K3o","pos":"UTG","hand":"K3o","raise":false},{"id":"pf:UTG:96o","pos":"UTG","hand":"96o","raise":false},{"id":"pf:UTG:86o","pos":"UTG","hand":"86o","raise":false},{"id":"pf:UTG:Q5o","pos":"UTG","hand":"Q5o","raise":false},{"id":"pf:UTG:92s","pos":"UTG","hand":"92s","raise":false},{"id":"pf:UTG:52s","pos":"UTG","hand":"52s","raise":false},{"id":"pf:UTG:42s","pos":"UTG","hand":"42s","raise":false},{"id":"pf:UTG:Q4o","pos":"UTG","hand":"Q4o","raise":false},{"id":"pf:UTG:83s","pos":"UTG","hand":"83s","raise":false},{"id":"pf:UTG:T6o","pos":"UTG","hand":"T6o","raise":false},{"id":"pf:UTG:62s","pos":"UTG","hand":"62s","raise":false},{"id":"pf:UTG:32s","pos":"UTG","hand":"32s","raise":false},{"id":"pf:UTG:75o","pos":"UTG","hand":"75o","raise":false},{"id":"pf:UTG:J5o","pos":"UTG","hand":"J5o","raise":false},{"id":"pf:UTG:J6o","pos":"UTG","hand":"J6o","raise":false},{"id":"pf:UTG:82s","pos":"UTG","hand":"82s","raise":false},{"id":"pf:UTG:Q3o","pos":"UTG","hand":"Q3o","raise":false},{"id":"pf:UTG:65o","pos":"UTG","hand":"65o","raise":false},{"id":"pf:UTG:72s","pos":"UTG","hand":"72s","raise":false},{"id":"pf:UTG:J4o","pos":"UTG","hand":"J4o","raise":false},{"id":"pf:UTG:54o","pos":"UTG","hand":"54o","raise":false},{"id":"pf:UTG:Q2o","pos":"UTG","hand":"Q2o","raise":false},{"id":"pf:UTG:85o","pos":"UTG","hand":"85o","raise":false},{"id":"pf:UTG:95o","pos":"UTG","hand":"95o","raise":false},{"id":"pf:UTG:J3o","pos":"UTG","hand":"J3o","raise":false},{"id":"pf:UTG:T5o","pos":"UTG","hand":"T5o","raise":false},{"id":"pf:UTG:64o","pos":"UTG","hand":"64o","raise":false},{"id":"pf:UTG:J2o","pos":"UTG","hand":"J2o","raise":false},{"id":"pf:UTG:53o","pos":"UTG","hand":"53o","raise":false},{"id":"pf:UTG:T4o","pos":"UTG","hand":"T4o","raise":false},{"id":"pf:UTG:T3o","pos":"UTG","hand":"T3o","raise":false},{"id":"pf:UTG:74o","pos":"UTG","hand":"74o","raise":false},{"id":"pf:UTG:84o","pos":"UTG","hand":"84o","raise":false},{"id":"pf:UTG:43o","pos":"UTG","hand":"43o","raise":false},{"id":"pf:UTG:63o","pos":"UTG","hand":"63o","raise":false},{"id":"pf:UTG:T2o","pos":"UTG","hand":"T2o","raise":false},{"id":"pf:UTG:94o","pos":"UTG","hand":"94o","raise":false},{"id":"pf:UTG:73o","pos":"UTG","hand":"73o","raise":false},{"id":"pf:UTG:93o","pos":"UTG","hand":"93o","raise":false},{"id":"pf:UTG:52o","pos":"UTG","hand":"52o","raise":false},{"id":"pf:UTG:42o","pos":"UTG","hand":"42o","raise":false},{"id":"pf:UTG:92o","pos":"UTG","hand":"92o","raise":false},{"id":"pf:UTG:83o","pos":"UTG","hand":"83o","raise":false},{"id":"pf:UTG:82o","pos":"UTG","hand":"82o","raise":false},{"id":"pf:UTG:62o","pos":"UTG","hand":"62o","raise":false},{"id":"pf:UTG:32o","pos":"UTG","hand":"32o","raise":false},{"id":"pf:UTG:72o","pos":"UTG","hand":"72o","raise":false},{"id":"pf:HJ:AA","pos":"HJ","hand":"AA","raise":true},{"id":"pf:HJ:KK","pos":"HJ","hand":"KK","raise":true},{"id":"pf:HJ:QQ","pos":"HJ","hand":"QQ","raise":true},{"id":"pf:HJ:JJ","pos":"HJ","hand":"JJ","raise":true},{"id":"pf:HJ:AKs","pos":"HJ","hand":"AKs","raise":true},{"id":"pf:HJ:TT","pos":"HJ","hand":"TT","raise":true},{"id":"pf:HJ:AQs","pos":"HJ","hand":"AQs","raise":true},{"id":"pf:HJ:KQs","pos":"HJ","hand":"KQs","raise":true},{"id":"pf:HJ:AJs","pos":"HJ","hand":"AJs","raise":true},{"id":"pf:HJ:AKo","pos":"HJ","hand":"AKo","raise":true},{"id":"pf:HJ:KJs","pos":"HJ","hand":"KJs","raise":true},{"id":"pf:HJ:ATs","pos":"HJ","hand":"ATs","raise":true},{"id":"pf:HJ:99","pos":"HJ","hand":"99","raise":true},{"id":"pf:HJ:QJs","pos":"HJ","hand":"QJs","raise":true},{"id":"pf:HJ:KTs","pos":"HJ","hand":"KTs","raise":true},{"id":"pf:HJ:AQo","pos":"HJ","hand":"AQo","raise":true},{"id":"pf:HJ:QTs","pos":"HJ","hand":"QTs","raise":true},{"id":"pf:HJ:JTs","pos":"HJ","hand":"JTs","raise":true},{"id":"pf:HJ:KQo","pos":"HJ","hand":"KQo","raise":true},{"id":"pf:HJ:88","pos":"HJ","hand":"88","raise":true},{"id":"pf:HJ:AJo","pos":"HJ","hand":"AJo","raise":true},{"id":"pf:HJ:A9s","pos":"HJ","hand":"A9s","raise":true},{"id":"pf:HJ:ATo","pos":"HJ","hand":"ATo","raise":true},{"id":"pf:HJ:KJo","pos":"HJ","hand":"KJo","raise":true},{"id":"pf:HJ:A8s","pos":"HJ","hand":"A8s","raise":true},{"id":"pf:HJ:K9s","pos":"HJ","hand":"K9s","raise":true},{"id":"pf:HJ:QJo","pos":"HJ","hand":"QJo","raise":true},{"id":"pf:HJ:KTo","pos":"HJ","hand":"KTo","raise":true},{"id":"pf:HJ:J9s","pos":"HJ","hand":"J9s","raise":true},{"id":"pf:HJ:Q9s","pos":"HJ","hand":"Q9s","raise":true},{"id":"pf:HJ:T9s","pos":"HJ","hand":"T9s","raise":true},{"id":"pf:HJ:A7s","pos":"HJ","hand":"A7s","raise":true},{"id":"pf:HJ:A5s","pos":"HJ","hand":"A5s","raise":true},{"id":"pf:HJ:QTo","pos":"HJ","hand":"QTo","raise":true},{"id":"pf:HJ:A6s","pos":"HJ","hand":"A6s","raise":true},{"id":"pf:HJ:77","pos":"HJ","hand":"77","raise":true},{"id":"pf:HJ:A4s","pos":"HJ","hand":"A4s","raise":true},{"id":"pf:HJ:JTo","pos":"HJ","hand":"JTo","raise":true},{"id":"pf:HJ:A3s","pos":"HJ","hand":"A3s","raise":true},{"id":"pf:HJ:K8s","pos":"HJ","hand":"K8s","raise":true},{"id":"pf:HJ:Q8s","pos":"HJ","hand":"Q8s","raise":true},{"id":"pf:HJ:T8s","pos":"HJ","hand":"T8s","raise":true},{"id":"pf:HJ:J8s","pos":"HJ","hand":"J8s","raise":true},{"id":"pf:HJ:A2s","pos":"HJ","hand":"A2s","raise":true},{"id":"pf:HJ:K7s","pos":"HJ","hand":"K7s","raise":true},{"id":"pf:HJ:A9o","pos":"HJ","hand":"A9o","raise":true},{"id":"pf:HJ:K6s","pos":"HJ","hand":"K6s","raise":true},{"id":"pf:HJ:98s","pos":"HJ","hand":"98s","raise":true},{"id":"pf:HJ:66","pos":"HJ","hand":"66","raise":true},{"id":"pf:HJ:T7s","pos":"HJ","hand":"T7s","raise":true},{"id":"pf:HJ:K5s","pos":"HJ","hand":"K5s","raise":true},{"id":"pf:HJ:K4s","pos":"HJ","hand":"K4s","raise":true},{"id":"pf:HJ:K9o","pos":"HJ","hand":"K9o","raise":true},{"id":"pf:HJ:97s","pos":"HJ","hand":"97s","raise":false},{"id":"pf:HJ:T9o","pos":"HJ","hand":"T9o","raise":false},{"id":"pf:HJ:A8o","pos":"HJ","hand":"A8o","raise":false},{"id":"pf:HJ:Q9o","pos":"HJ","hand":"Q9o","raise":false},{"id":"pf:HJ:Q7s","pos":"HJ","hand":"Q7s","raise":false},{"id":"pf:HJ:J7s","pos":"HJ","hand":"J7s","raise":false},{"id":"pf:HJ:K3s","pos":"HJ","hand":"K3s","raise":false},{"id":"pf:HJ:55","pos":"HJ","hand":"55","raise":false},{"id":"pf:HJ:87s","pos":"HJ","hand":"87s","raise":false},{"id":"pf:HJ:J9o","pos":"HJ","hand":"J9o","raise":false},{"id":"pf:HJ:K2s","pos":"HJ","hand":"K2s","raise":false},{"id":"pf:HJ:Q6s","pos":"HJ","hand":"Q6s","raise":false},{"id":"pf:HJ:A7o","pos":"HJ","hand":"A7o","raise":false},{"id":"pf:HJ:Q5s","pos":"HJ","hand":"Q5s","raise":false},{"id":"pf:HJ:A5o","pos":"HJ","hand":"A5o","raise":false},{"id":"pf:HJ:86s","pos":"HJ","hand":"86s","raise":false},{"id":"pf:HJ:76s","pos":"HJ","hand":"76s","raise":false},{"id":"pf:HJ:96s","pos":"HJ","hand":"96s","raise":false},{"id":"pf:HJ:A4o","pos":"HJ","hand":"A4o","raise":false},{"id":"pf:HJ:44","pos":"HJ","hand":"44","raise":false},{"id":"pf:HJ:T6s","pos":"HJ","hand":"T6s","raise":false},{"id":"pf:HJ:J6s","pos":"HJ","hand":"J6s","raise":false},{"id":"pf:HJ:Q4s","pos":"HJ","hand":"Q4s","raise":false},{"id":"pf:HJ:A6o","pos":"HJ","hand":"A6o","raise":false},{"id":"pf:HJ:K8o","pos":"HJ","hand":"K8o","raise":false},{"id":"pf:HJ:Q3s","pos":"HJ","hand":"Q3s","raise":false},{"id":"pf:HJ:A3o","pos":"HJ","hand":"A3o","raise":false},{"id":"pf:HJ:Q8o","pos":"HJ","hand":"Q8o","raise":false},{"id":"pf:HJ:K7o","pos":"HJ","hand":"K7o","raise":false},{"id":"pf:HJ:65s","pos":"HJ","hand":"65s","raise":false},{"id":"pf:HJ:T8o","pos":"HJ","hand":"T8o","raise":false},{"id":"pf:HJ:Q2s","pos":"HJ","hand":"Q2s","raise":false},{"id":"pf:HJ:75s","pos":"HJ","hand":"75s","raise":false},{"id":"pf:HJ:J5s","pos":"HJ","hand":"J5s","raise":false},{"id":"pf:HJ:98o","pos":"HJ","hand":"98o","raise":false},{"id":"pf:HJ:J4s","pos":"HJ","hand":"J4s","raise":false},{"id":"pf:HJ:54s","pos":"HJ","hand":"54s","raise":false},{"id":"pf:HJ:J8o","pos":"HJ","hand":"J8o","raise":false},{"id":"pf:HJ:A2o","pos":"HJ","hand":"A2o","raise":false},{"id":"pf:HJ:33","pos":"HJ","hand":"33","raise":false},{"id":"pf:HJ:J3s","pos":"HJ","hand":"J3s","raise":false},{"id":"pf:HJ:T5s","pos":"HJ","hand":"T5s","raise":false},{"id":"pf:HJ:64s","pos":"HJ","hand":"64s","raise":false},{"id":"pf:HJ:85s","pos":"HJ","hand":"85s","raise":false},{"id":"pf:HJ:K6o","pos":"HJ","hand":"K6o","raise":false},{"id":"pf:HJ:74s","pos":"HJ","hand":"74s","raise":false},{"id":"pf:HJ:J2s","pos":"HJ","hand":"J2s","raise":false},{"id":"pf:HJ:95s","pos":"HJ","hand":"95s","raise":false},{"id":"pf:HJ:22","pos":"HJ","hand":"22","raise":false},{"id":"pf:HJ:T4s","pos":"HJ","hand":"T4s","raise":false},{"id":"pf:HJ:K5o","pos":"HJ","hand":"K5o","raise":false},{"id":"pf:HJ:97o","pos":"HJ","hand":"97o","raise":false},{"id":"pf:HJ:53s","pos":"HJ","hand":"53s","raise":false},{"id":"pf:HJ:84s","pos":"HJ","hand":"84s","raise":false},{"id":"pf:HJ:K4o","pos":"HJ","hand":"K4o","raise":false},{"id":"pf:HJ:Q7o","pos":"HJ","hand":"Q7o","raise":false},{"id":"pf:HJ:T3s","pos":"HJ","hand":"T3s","raise":false},{"id":"pf:HJ:T2s","pos":"HJ","hand":"T2s","raise":false},{"id":"pf:HJ:87o","pos":"HJ","hand":"87o","raise":false},{"id":"pf:HJ:T7o","pos":"HJ","hand":"T7o","raise":false},{"id":"pf:HJ:43s","pos":"HJ","hand":"43s","raise":false},{"id":"pf:HJ:94s","pos":"HJ","hand":"94s","raise":false},{"id":"pf:HJ:J7o","pos":"HJ","hand":"J7o","raise":false},{"id":"pf:HJ:63s","pos":"HJ","hand":"63s","raise":false},{"id":"pf:HJ:93s","pos":"HJ","hand":"93s","raise":false},{"id":"pf:HJ:Q6o","pos":"HJ","hand":"Q6o","raise":false},{"id":"pf:HJ:76o","pos":"HJ","hand":"76o","raise":false},{"id":"pf:HJ:K2o","pos":"HJ","hand":"K2o","raise":false},{"id":"pf:HJ:73s","pos":"HJ","hand":"73s","raise":false},{"id":"pf:HJ:K3o","pos":"HJ","hand":"K3o","raise":false},{"id":"pf:HJ:96o","pos":"HJ","hand":"96o","raise":false},{"id":"pf:HJ:86o","pos":"HJ","hand":"86o","raise":false},{"id":"pf:HJ:Q5o","pos":"HJ","hand":"Q5o","raise":false},{"id":"pf:HJ:92s","pos":"HJ","hand":"92s","raise":false},{"id":"pf:HJ:52s","pos":"HJ","hand":"52s","raise":false},{"id":"pf:HJ:42s","pos":"HJ","hand":"42s","raise":false},{"id":"pf:HJ:Q4o","pos":"HJ","hand":"Q4o","raise":false},{"id":"pf:HJ:83s","pos":"HJ","hand":"83s","raise":false},{"id":"pf:HJ:T6o","pos":"HJ","hand":"T6o","raise":false},{"id":"pf:HJ:62s","pos":"HJ","hand":"62s","raise":false},{"id":"pf:HJ:32s","pos":"HJ","hand":"32s","raise":false},{"id":"pf:HJ:75o","pos":"HJ","hand":"75o","raise":false},{"id":"pf:HJ:J5o","pos":"HJ","hand":"J5o","raise":false},{"id":"pf:HJ:J6o","pos":"HJ","hand":"J6o","raise":false},{"id":"pf:HJ:82s","pos":"HJ","hand":"82s","raise":false},{"id":"pf:HJ:Q3o","pos":"HJ","hand":"Q3o","raise":false},{"id":"pf:HJ:65o","pos":"HJ","hand":"65o","raise":false},{"id":"pf:HJ:72s","pos":"HJ","hand":"72s","raise":false},{"id":"pf:HJ:J4o","pos":"HJ","hand":"J4o","raise":false},{"id":"pf:HJ:54o","pos":"HJ","hand":"54o","raise":false},{"id":"pf:HJ:Q2o","pos":"HJ","hand":"Q2o","raise":false},{"id":"pf:HJ:85o","pos":"HJ","hand":"85o","raise":false},{"id":"pf:HJ:95o","pos":"HJ","hand":"95o","raise":false},{"id":"pf:HJ:J3o","pos":"HJ","hand":"J3o","raise":false},{"id":"pf:HJ:T5o","pos":"HJ","hand":"T5o","raise":false},{"id":"pf:HJ:64o","pos":"HJ","hand":"64o","raise":false},{"id":"pf:HJ:J2o","pos":"HJ","hand":"J2o","raise":false},{"id":"pf:HJ:53o","pos":"HJ","hand":"53o","raise":false},{"id":"pf:HJ:T4o","pos":"HJ","hand":"T4o","raise":false},{"id":"pf:HJ:T3o","pos":"HJ","hand":"T3o","raise":false},{"id":"pf:HJ:74o","pos":"HJ","hand":"74o","raise":false},{"id":"pf:HJ:84o","pos":"HJ","hand":"84o","raise":false},{"id":"pf:HJ:43o","pos":"HJ","hand":"43o","raise":false},{"id":"pf:HJ:63o","pos":"HJ","hand":"63o","raise":false},{"id":"pf:HJ:T2o","pos":"HJ","hand":"T2o","raise":false},{"id":"pf:HJ:94o","pos":"HJ","hand":"94o","raise":false},{"id":"pf:HJ:73o","pos":"HJ","hand":"73o","raise":false},{"id":"pf:HJ:93o","pos":"HJ","hand":"93o","raise":false},{"id":"pf:HJ:52o","pos":"HJ","hand":"52o","raise":false},{"id":"pf:HJ:42o","pos":"HJ","hand":"42o","raise":false},{"id":"pf:HJ:92o","pos":"HJ","hand":"92o","raise":false},{"id":"pf:HJ:83o","pos":"HJ","hand":"83o","raise":false},{"id":"pf:HJ:82o","pos":"HJ","hand":"82o","raise":false},{"id":"pf:HJ:62o","pos":"HJ","hand":"62o","raise":false},{"id":"pf:HJ:32o","pos":"HJ","hand":"32o","raise":false},{"id":"pf:HJ:72o","pos":"HJ","hand":"72o","raise":false},{"id":"pf:CO:AA","pos":"CO","hand":"AA","raise":true},{"id":"pf:CO:KK","pos":"CO","hand":"KK","raise":true},{"id":"pf:CO:QQ","pos":"CO","hand":"QQ","raise":true},{"id":"pf:CO:JJ","pos":"CO","hand":"JJ","raise":true},{"id":"pf:CO:AKs","pos":"CO","hand":"AKs","raise":true},{"id":"pf:CO:TT","pos":"CO","hand":"TT","raise":true},{"id":"pf:CO:AQs","pos":"CO","hand":"AQs","raise":true},{"id":"pf:CO:KQs","pos":"CO","hand":"KQs","raise":true},{"id":"pf:CO:AJs","pos":"CO","hand":"AJs","raise":true},{"id":"pf:CO:AKo","pos":"CO","hand":"AKo","raise":true},{"id":"pf:CO:KJs","pos":"CO","hand":"KJs","raise":true},{"id":"pf:CO:ATs","pos":"CO","hand":"ATs","raise":true},{"id":"pf:CO:99","pos":"CO","hand":"99","raise":true},{"id":"pf:CO:QJs","pos":"CO","hand":"QJs","raise":true},{"id":"pf:CO:KTs","pos":"CO","hand":"KTs","raise":true},{"id":"pf:CO:AQo","pos":"CO","hand":"AQo","raise":true},{"id":"pf:CO:QTs","pos":"CO","hand":"QTs","raise":true},{"id":"pf:CO:JTs","pos":"CO","hand":"JTs","raise":true},{"id":"pf:CO:KQo","pos":"CO","hand":"KQo","raise":true},{"id":"pf:CO:88","pos":"CO","hand":"88","raise":true},{"id":"pf:CO:AJo","pos":"CO","hand":"AJo","raise":true},{"id":"pf:CO:A9s","pos":"CO","hand":"A9s","raise":true},{"id":"pf:CO:ATo","pos":"CO","hand":"ATo","raise":true},{"id":"pf:CO:KJo","pos":"CO","hand":"KJo","raise":true},{"id":"pf:CO:A8s","pos":"CO","hand":"A8s","raise":true},{"id":"pf:CO:K9s","pos":"CO","hand":"K9s","raise":true},{"id":"pf:CO:QJo","pos":"CO","hand":"QJo","raise":true},{"id":"pf:CO:KTo","pos":"CO","hand":"KTo","raise":true},{"id":"pf:CO:J9s","pos":"CO","hand":"J9s","raise":true},{"id":"pf:CO:Q9s","pos":"CO","hand":"Q9s","raise":true},{"id":"pf:CO:T9s","pos":"CO","hand":"T9s","raise":true},{"id":"pf:CO:A7s","pos":"CO","hand":"A7s","raise":true},{"id":"pf:CO:A5s","pos":"CO","hand":"A5s","raise":true},{"id":"pf:CO:QTo","pos":"CO","hand":"QTo","raise":true},{"id":"pf:CO:A6s","pos":"CO","hand":"A6s","raise":true},{"id":"pf:CO:77","pos":"CO","hand":"77","raise":true},{"id":"pf:CO:A4s","pos":"CO","hand":"A4s","raise":true},{"id":"pf:CO:JTo","pos":"CO","hand":"JTo","raise":true},{"id":"pf:CO:A3s","pos":"CO","hand":"A3s","raise":true},{"id":"pf:CO:K8s","pos":"CO","hand":"K8s","raise":true},{"id":"pf:CO:Q8s","pos":"CO","hand":"Q8s","raise":true},{"id":"pf:CO:T8s","pos":"CO","hand":"T8s","raise":true},{"id":"pf:CO:J8s","pos":"CO","hand":"J8s","raise":true},{"id":"pf:CO:A2s","pos":"CO","hand":"A2s","raise":true},{"id":"pf:CO:K7s","pos":"CO","hand":"K7s","raise":true},{"id":"pf:CO:A9o","pos":"CO","hand":"A9o","raise":true},{"id":"pf:CO:K6s","pos":"CO","hand":"K6s","raise":true},{"id":"pf:CO:98s","pos":"CO","hand":"98s","raise":true},{"id":"pf:CO:66","pos":"CO","hand":"66","raise":true},{"id":"pf:CO:T7s","pos":"CO","hand":"T7s","raise":true},{"id":"pf:CO:K5s","pos":"CO","hand":"K5s","raise":true},{"id":"pf:CO:K4s","pos":"CO","hand":"K4s","raise":true},{"id":"pf:CO:K9o","pos":"CO","hand":"K9o","raise":true},{"id":"pf:CO:97s","pos":"CO","hand":"97s","raise":true},{"id":"pf:CO:T9o","pos":"CO","hand":"T9o","raise":true},{"id":"pf:CO:A8o","pos":"CO","hand":"A8o","raise":true},{"id":"pf:CO:Q9o","pos":"CO","hand":"Q9o","raise":true},{"id":"pf:CO:Q7s","pos":"CO","hand":"Q7s","raise":true},{"id":"pf:CO:J7s","pos":"CO","hand":"J7s","raise":true},{"id":"pf:CO:K3s","pos":"CO","hand":"K3s","raise":true},{"id":"pf:CO:55","pos":"CO","hand":"55","raise":true},{"id":"pf:CO:87s","pos":"CO","hand":"87s","raise":true},{"id":"pf:CO:J9o","pos":"CO","hand":"J9o","raise":true},{"id":"pf:CO:K2s","pos":"CO","hand":"K2s","raise":true},{"id":"pf:CO:Q6s","pos":"CO","hand":"Q6s","raise":true},{"id":"pf:CO:A7o","pos":"CO","hand":"A7o","raise":true},{"id":"pf:CO:Q5s","pos":"CO","hand":"Q5s","raise":true},{"id":"pf:CO:A5o","pos":"CO","hand":"A5o","raise":true},{"id":"pf:CO:86s","pos":"CO","hand":"86s","raise":true},{"id":"pf:CO:76s","pos":"CO","hand":"76s","raise":true},{"id":"pf:CO:96s","pos":"CO","hand":"96s","raise":false},{"id":"pf:CO:A4o","pos":"CO","hand":"A4o","raise":false},{"id":"pf:CO:44","pos":"CO","hand":"44","raise":false},{"id":"pf:CO:T6s","pos":"CO","hand":"T6s","raise":false},{"id":"pf:CO:J6s","pos":"CO","hand":"J6s","raise":false},{"id":"pf:CO:Q4s","pos":"CO","hand":"Q4s","raise":false},{"id":"pf:CO:A6o","pos":"CO","hand":"A6o","raise":false},{"id":"pf:CO:K8o","pos":"CO","hand":"K8o","raise":false},{"id":"pf:CO:Q3s","pos":"CO","hand":"Q3s","raise":false},{"id":"pf:CO:A3o","pos":"CO","hand":"A3o","raise":false},{"id":"pf:CO:Q8o","pos":"CO","hand":"Q8o","raise":false},{"id":"pf:CO:K7o","pos":"CO","hand":"K7o","raise":false},{"id":"pf:CO:65s","pos":"CO","hand":"65s","raise":false},{"id":"pf:CO:T8o","pos":"CO","hand":"T8o","raise":false},{"id":"pf:CO:Q2s","pos":"CO","hand":"Q2s","raise":false},{"id":"pf:CO:75s","pos":"CO","hand":"75s","raise":false},{"id":"pf:CO:J5s","pos":"CO","hand":"J5s","raise":false},{"id":"pf:CO:98o","pos":"CO","hand":"98o","raise":false},{"id":"pf:CO:J4s","pos":"CO","hand":"J4s","raise":false},{"id":"pf:CO:54s","pos":"CO","hand":"54s","raise":false},{"id":"pf:CO:J8o","pos":"CO","hand":"J8o","raise":false},{"id":"pf:CO:A2o","pos":"CO","hand":"A2o","raise":false},{"id":"pf:CO:33","pos":"CO","hand":"33","raise":false},{"id":"pf:CO:J3s","pos":"CO","hand":"J3s","raise":false},{"id":"pf:CO:T5s","pos":"CO","hand":"T5s","raise":false},{"id":"pf:CO:64s","pos":"CO","hand":"64s","raise":false},{"id":"pf:CO:85s","pos":"CO","hand":"85s","raise":false},{"id":"pf:CO:K6o","pos":"CO","hand":"K6o","raise":false},{"id":"pf:CO:74s","pos":"CO","hand":"74s","raise":false},{"id":"pf:CO:J2s","pos":"CO","hand":"J2s","raise":false},{"id":"pf:CO:95s","pos":"CO","hand":"95s","raise":false},{"id":"pf:CO:22","pos":"CO","hand":"22","raise":false},{"id":"pf:CO:T4s","pos":"CO","hand":"T4s","raise":false},{"id":"pf:CO:K5o","pos":"CO","hand":"K5o","raise":false},{"id":"pf:CO:97o","pos":"CO","hand":"97o","raise":false},{"id":"pf:CO:53s","pos":"CO","hand":"53s","raise":false},{"id":"pf:CO:84s","pos":"CO","hand":"84s","raise":false},{"id":"pf:CO:K4o","pos":"CO","hand":"K4o","raise":false},{"id":"pf:CO:Q7o","pos":"CO","hand":"Q7o","raise":false},{"id":"pf:CO:T3s","pos":"CO","hand":"T3s","raise":false},{"id":"pf:CO:T2s","pos":"CO","hand":"T2s","raise":false},{"id":"pf:CO:87o","pos":"CO","hand":"87o","raise":false},{"id":"pf:CO:T7o","pos":"CO","hand":"T7o","raise":false},{"id":"pf:CO:43s","pos":"CO","hand":"43s","raise":false},{"id":"pf:CO:94s","pos":"CO","hand":"94s","raise":false},{"id":"pf:CO:J7o","pos":"CO","hand":"J7o","raise":false},{"id":"pf:CO:63s","pos":"CO","hand":"63s","raise":false},{"id":"pf:CO:93s","pos":"CO","hand":"93s","raise":false},{"id":"pf:CO:Q6o","pos":"CO","hand":"Q6o","raise":false},{"id":"pf:CO:76o","pos":"CO","hand":"76o","raise":false},{"id":"pf:CO:K2o","pos":"CO","hand":"K2o","raise":false},{"id":"pf:CO:73s","pos":"CO","hand":"73s","raise":false},{"id":"pf:CO:K3o","pos":"CO","hand":"K3o","raise":false},{"id":"pf:CO:96o","pos":"CO","hand":"96o","raise":false},{"id":"pf:CO:86o","pos":"CO","hand":"86o","raise":false},{"id":"pf:CO:Q5o","pos":"CO","hand":"Q5o","raise":false},{"id":"pf:CO:92s","pos":"CO","hand":"92s","raise":false},{"id":"pf:CO:52s","pos":"CO","hand":"52s","raise":false},{"id":"pf:CO:42s","pos":"CO","hand":"42s","raise":false},{"id":"pf:CO:Q4o","pos":"CO","hand":"Q4o","raise":false},{"id":"pf:CO:83s","pos":"CO","hand":"83s","raise":false},{"id":"pf:CO:T6o","pos":"CO","hand":"T6o","raise":false},{"id":"pf:CO:62s","pos":"CO","hand":"62s","raise":false},{"id":"pf:CO:32s","pos":"CO","hand":"32s","raise":false},{"id":"pf:CO:75o","pos":"CO","hand":"75o","raise":false},{"id":"pf:CO:J5o","pos":"CO","hand":"J5o","raise":false},{"id":"pf:CO:J6o","pos":"CO","hand":"J6o","raise":false},{"id":"pf:CO:82s","pos":"CO","hand":"82s","raise":false},{"id":"pf:CO:Q3o","pos":"CO","hand":"Q3o","raise":false},{"id":"pf:CO:65o","pos":"CO","hand":"65o","raise":false},{"id":"pf:CO:72s","pos":"CO","hand":"72s","raise":false},{"id":"pf:CO:J4o","pos":"CO","hand":"J4o","raise":false},{"id":"pf:CO:54o","pos":"CO","hand":"54o","raise":false},{"id":"pf:CO:Q2o","pos":"CO","hand":"Q2o","raise":false},{"id":"pf:CO:85o","pos":"CO","hand":"85o","raise":false},{"id":"pf:CO:95o","pos":"CO","hand":"95o","raise":false},{"id":"pf:CO:J3o","pos":"CO","hand":"J3o","raise":false},{"id":"pf:CO:T5o","pos":"CO","hand":"T5o","raise":false},{"id":"pf:CO:64o","pos":"CO","hand":"64o","raise":false},{"id":"pf:CO:J2o","pos":"CO","hand":"J2o","raise":false},{"id":"pf:CO:53o","pos":"CO","hand":"53o","raise":false},{"id":"pf:CO:T4o","pos":"CO","hand":"T4o","raise":false},{"id":"pf:CO:T3o","pos":"CO","hand":"T3o","raise":false},{"id":"pf:CO:74o","pos":"CO","hand":"74o","raise":false},{"id":"pf:CO:84o","pos":"CO","hand":"84o","raise":false},{"id":"pf:CO:43o","pos":"CO","hand":"43o","raise":false},{"id":"pf:CO:63o","pos":"CO","hand":"63o","raise":false},{"id":"pf:CO:T2o","pos":"CO","hand":"T2o","raise":false},{"id":"pf:CO:94o","pos":"CO","hand":"94o","raise":false},{"id":"pf:CO:73o","pos":"CO","hand":"73o","raise":false},{"id":"pf:CO:93o","pos":"CO","hand":"93o","raise":false},{"id":"pf:CO:52o","pos":"CO","hand":"52o","raise":false},{"id":"pf:CO:42o","pos":"CO","hand":"42o","raise":false},{"id":"pf:CO:92o","pos":"CO","hand":"92o","raise":false},{"id":"pf:CO:83o","pos":"CO","hand":"83o","raise":false},{"id":"pf:CO:82o","pos":"CO","hand":"82o","raise":false},{"id":"pf:CO:62o","pos":"CO","hand":"62o","raise":false},{"id":"pf:CO:32o","pos":"CO","hand":"32o","raise":false},{"id":"pf:CO:72o","pos":"CO","hand":"72o","raise":false},{"id":"pf:BTN:AA","pos":"BTN","hand":"AA","raise":true},{"id":"pf:BTN:KK","pos":"BTN","hand":"KK","raise":true},{"id":"pf:BTN:QQ","pos":"BTN","hand":"QQ","raise":true},{"id":"pf:BTN:JJ","pos":"BTN","hand":"JJ","raise":true},{"id":"pf:BTN:AKs","pos":"BTN","hand":"AKs","raise":true},{"id":"pf:BTN:TT","pos":"BTN","hand":"TT","raise":true},{"id":"pf:BTN:AQs","pos":"BTN","hand":"AQs","raise":true},{"id":"pf:BTN:KQs","pos":"BTN","hand":"KQs","raise":true},{"id":"pf:BTN:AJs","pos":"BTN","hand":"AJs","raise":true},{"id":"pf:BTN:AKo","pos":"BTN","hand":"AKo","raise":true},{"id":"pf:BTN:KJs","pos":"BTN","hand":"KJs","raise":true},{"id":"pf:BTN:ATs","pos":"BTN","hand":"ATs","raise":true},{"id":"pf:BTN:99","pos":"BTN","hand":"99","raise":true},{"id":"pf:BTN:QJs","pos":"BTN","hand":"QJs","raise":true},{"id":"pf:BTN:KTs","pos":"BTN","hand":"KTs","raise":true},{"id":"pf:BTN:AQo","pos":"BTN","hand":"AQo","raise":true},{"id":"pf:BTN:QTs","pos":"BTN","hand":"QTs","raise":true},{"id":"pf:BTN:JTs","pos":"BTN","hand":"JTs","raise":true},{"id":"pf:BTN:KQo","pos":"BTN","hand":"KQo","raise":true},{"id":"pf:BTN:88","pos":"BTN","hand":"88","raise":true},{"id":"pf:BTN:AJo","pos":"BTN","hand":"AJo","raise":true},{"id":"pf:BTN:A9s","pos":"BTN","hand":"A9s","raise":true},{"id":"pf:BTN:ATo","pos":"BTN","hand":"ATo","raise":true},{"id":"pf:BTN:KJo","pos":"BTN","hand":"KJo","raise":true},{"id":"pf:BTN:A8s","pos":"BTN","hand":"A8s","raise":true},{"id":"pf:BTN:K9s","pos":"BTN","hand":"K9s","raise":true},{"id":"pf:BTN:QJo","pos":"BTN","hand":"QJo","raise":true},{"id":"pf:BTN:KTo","pos":"BTN","hand":"KTo","raise":true},{"id":"pf:BTN:J9s","pos":"BTN","hand":"J9s","raise":true},{"id":"pf:BTN:Q9s","pos":"BTN","hand":"Q9s","raise":true},{"id":"pf:BTN:T9s","pos":"BTN","hand":"T9s","raise":true},{"id":"pf:BTN:A7s","pos":"BTN","hand":"A7s","raise":true},{"id":"pf:BTN:A5s","pos":"BTN","hand":"A5s","raise":true},{"id":"pf:BTN:QTo","pos":"BTN","hand":"QTo","raise":true},{"id":"pf:BTN:A6s","pos":"BTN","hand":"A6s","raise":true},{"id":"pf:BTN:77","pos":"BTN","hand":"77","raise":true},{"id":"pf:BTN:A4s","pos":"BTN","hand":"A4s","raise":true},{"id":"pf:BTN:JTo","pos":"BTN","hand":"JTo","raise":true},{"id":"pf:BTN:A3s","pos":"BTN","hand":"A3s","raise":true},{"id":"pf:BTN:K8s","pos":"BTN","hand":"K8s","raise":true},{"id":"pf:BTN:Q8s","pos":"BTN","hand":"Q8s","raise":true},{"id":"pf:BTN:T8s","pos":"BTN","hand":"T8s","raise":true},{"id":"pf:BTN:J8s","pos":"BTN","hand":"J8s","raise":true},{"id":"pf:BTN:A2s","pos":"BTN","hand":"A2s","raise":true},{"id":"pf:BTN:K7s","pos":"BTN","hand":"K7s","raise":true},{"id":"pf:BTN:A9o","pos":"BTN","hand":"A9o","raise":true},{"id":"pf:BTN:K6s","pos":"BTN","hand":"K6s","raise":true},{"id":"pf:BTN:98s","pos":"BTN","hand":"98s","raise":true},{"id":"pf:BTN:66","pos":"BTN","hand":"66","raise":true},{"id":"pf:BTN:T7s","pos":"BTN","hand":"T7s","raise":true},{"id":"pf:BTN:K5s","pos":"BTN","hand":"K5s","raise":true},{"id":"pf:BTN:K4s","pos":"BTN","hand":"K4s","raise":true},{"id":"pf:BTN:K9o","pos":"BTN","hand":"K9o","raise":true},{"id":"pf:BTN:97s","pos":"BTN","hand":"97s","raise":true},{"id":"pf:BTN:T9o","pos":"BTN","hand":"T9o","raise":true},{"id":"pf:BTN:A8o","pos":"BTN","hand":"A8o","raise":true},{"id":"pf:BTN:Q9o","pos":"BTN","hand":"Q9o","raise":true},{"id":"pf:BTN:Q7s","pos":"BTN","hand":"Q7s","raise":true},{"id":"pf:BTN:J7s","pos":"BTN","hand":"J7s","raise":true},{"id":"pf:BTN:K3s","pos":"BTN","hand":"K3s","raise":true},{"id":"pf:BTN:55","pos":"BTN","hand":"55","raise":true},{"id":"pf:BTN:87s","pos":"BTN","hand":"87s","raise":true},{"id":"pf:BTN:J9o","pos":"BTN","hand":"J9o","raise":true},{"id":"pf:BTN:K2s","pos":"BTN","hand":"K2s","raise":true},{"id":"pf:BTN:Q6s","pos":"BTN","hand":"Q6s","raise":true},{"id":"pf:BTN:A7o","pos":"BTN","hand":"A7o","raise":true},{"id":"pf:BTN:Q5s","pos":"BTN","hand":"Q5s","raise":true},{"id":"pf:BTN:A5o","pos":"BTN","hand":"A5o","raise":true},{"id":"pf:BTN:86s","pos":"BTN","hand":"86s","raise":true},{"id":"pf:BTN:76s","pos":"BTN","hand":"76s","raise":true},{"id":"pf:BTN:96s","pos":"BTN","hand":"96s","raise":true},{"id":"pf:BTN:A4o","pos":"BTN","hand":"A4o","raise":true},{"id":"pf:BTN:44","pos":"BTN","hand":"44","raise":true},{"id":"pf:BTN:T6s","pos":"BTN","hand":"T6s","raise":true},{"id":"pf:BTN:J6s","pos":"BTN","hand":"J6s","raise":true},{"id":"pf:BTN:Q4s","pos":"BTN","hand":"Q4s","raise":true},{"id":"pf:BTN:A6o","pos":"BTN","hand":"A6o","raise":true},{"id":"pf:BTN:K8o","pos":"BTN","hand":"K8o","raise":true},{"id":"pf:BTN:Q3s","pos":"BTN","hand":"Q3s","raise":true},{"id":"pf:BTN:A3o","pos":"BTN","hand":"A3o","raise":true},{"id":"pf:BTN:Q8o","pos":"BTN","hand":"Q8o","raise":true},{"id":"pf:BTN:K7o","pos":"BTN","hand":"K7o","raise":true},{"id":"pf:BTN:65s","pos":"BTN","hand":"65s","raise":true},{"id":"pf:BTN:T8o","pos":"BTN","hand":"T8o","raise":true},{"id":"pf:BTN:Q2s","pos":"BTN","hand":"Q2s","raise":true},{"id":"pf:BTN:75s","pos":"BTN","hand":"75s","raise":true},{"id":"pf:BTN:J5s","pos":"BTN","hand":"J5s","raise":true},{"id":"pf:BTN:98o","pos":"BTN","hand":"98o","raise":true},{"id":"pf:BTN:J4s","pos":"BTN","hand":"J4s","raise":true},{"id":"pf:BTN:54s","pos":"BTN","hand":"54s","raise":true},{"id":"pf:BTN:J8o","pos":"BTN","hand":"J8o","raise":true},{"id":"pf:BTN:A2o","pos":"BTN","hand":"A2o","raise":true},{"id":"pf:BTN:33","pos":"BTN","hand":"33","raise":true},{"id":"pf:BTN:J3s","pos":"BTN","hand":"J3s","raise":false},{"id":"pf:BTN:T5s","pos":"BTN","hand":"T5s","raise":false},{"id":"pf:BTN:64s","pos":"BTN","hand":"64s","raise":false},{"id":"pf:BTN:85s","pos":"BTN","hand":"85s","raise":false},{"id":"pf:BTN:K6o","pos":"BTN","hand":"K6o","raise":false},{"id":"pf:BTN:74s","pos":"BTN","hand":"74s","raise":false},{"id":"pf:BTN:J2s","pos":"BTN","hand":"J2s","raise":false},{"id":"pf:BTN:95s","pos":"BTN","hand":"95s","raise":false},{"id":"pf:BTN:22","pos":"BTN","hand":"22","raise":false},{"id":"pf:BTN:T4s","pos":"BTN","hand":"T4s","raise":false},{"id":"pf:BTN:K5o","pos":"BTN","hand":"K5o","raise":false},{"id":"pf:BTN:97o","pos":"BTN","hand":"97o","raise":false},{"id":"pf:BTN:53s","pos":"BTN","hand":"53s","raise":false},{"id":"pf:BTN:84s","pos":"BTN","hand":"84s","raise":false},{"id":"pf:BTN:K4o","pos":"BTN","hand":"K4o","raise":false},{"id":"pf:BTN:Q7o","pos":"BTN","hand":"Q7o","raise":false},{"id":"pf:BTN:T3s","pos":"BTN","hand":"T3s","raise":false},{"id":"pf:BTN:T2s","pos":"BTN","hand":"T2s","raise":false},{"id":"pf:BTN:87o","pos":"BTN","hand":"87o","raise":false},{"id":"pf:BTN:T7o","pos":"BTN","hand":"T7o","raise":false},{"id":"pf:BTN:43s","pos":"BTN","hand":"43s","raise":false},{"id":"pf:BTN:94s","pos":"BTN","hand":"94s","raise":false},{"id":"pf:BTN:J7o","pos":"BTN","hand":"J7o","raise":false},{"id":"pf:BTN:63s","pos":"BTN","hand":"63s","raise":false},{"id":"pf:BTN:93s","pos":"BTN","hand":"93s","raise":false},{"id":"pf:BTN:Q6o","pos":"BTN","hand":"Q6o","raise":false},{"id":"pf:BTN:76o","pos":"BTN","hand":"76o","raise":false},{"id":"pf:BTN:K2o","pos":"BTN","hand":"K2o","raise":false},{"id":"pf:BTN:73s","pos":"BTN","hand":"73s","raise":false},{"id":"pf:BTN:K3o","pos":"BTN","hand":"K3o","raise":false},{"id":"pf:BTN:96o","pos":"BTN","hand":"96o","raise":false},{"id":"pf:BTN:86o","pos":"BTN","hand":"86o","raise":false},{"id":"pf:BTN:Q5o","pos":"BTN","hand":"Q5o","raise":false},{"id":"pf:BTN:92s","pos":"BTN","hand":"92s","raise":false},{"id":"pf:BTN:52s","pos":"BTN","hand":"52s","raise":false},{"id":"pf:BTN:42s","pos":"BTN","hand":"42s","raise":false},{"id":"pf:BTN:Q4o","pos":"BTN","hand":"Q4o","raise":false},{"id":"pf:BTN:83s","pos":"BTN","hand":"83s","raise":false},{"id":"pf:BTN:T6o","pos":"BTN","hand":"T6o","raise":false},{"id":"pf:BTN:62s","pos":"BTN","hand":"62s","raise":false},{"id":"pf:BTN:32s","pos":"BTN","hand":"32s","raise":false},{"id":"pf:BTN:75o","pos":"BTN","hand":"75o","raise":false},{"id":"pf:BTN:J5o","pos":"BTN","hand":"J5o","raise":false},{"id":"pf:BTN:J6o","pos":"BTN","hand":"J6o","raise":false},{"id":"pf:BTN:82s","pos":"BTN","hand":"82s","raise":false},{"id":"pf:BTN:Q3o","pos":"BTN","hand":"Q3o","raise":false},{"id":"pf:BTN:65o","pos":"BTN","hand":"65o","raise":false},{"id":"pf:BTN:72s","pos":"BTN","hand":"72s","raise":false},{"id":"pf:BTN:J4o","pos":"BTN","hand":"J4o","raise":false},{"id":"pf:BTN:54o","pos":"BTN","hand":"54o","raise":false},{"id":"pf:BTN:Q2o","pos":"BTN","hand":"Q2o","raise":false},{"id":"pf:BTN:85o","pos":"BTN","hand":"85o","raise":false},{"id":"pf:BTN:95o","pos":"BTN","hand":"95o","raise":false},{"id":"pf:BTN:J3o","pos":"BTN","hand":"J3o","raise":false},{"id":"pf:BTN:T5o","pos":"BTN","hand":"T5o","raise":false},{"id":"pf:BTN:64o","pos":"BTN","hand":"64o","raise":false},{"id":"pf:BTN:J2o","pos":"BTN","hand":"J2o","raise":false},{"id":"pf:BTN:53o","pos":"BTN","hand":"53o","raise":false},{"id":"pf:BTN:T4o","pos":"BTN","hand":"T4o","raise":false},{"id":"pf:BTN:T3o","pos":"BTN","hand":"T3o","raise":false},{"id":"pf:BTN:74o","pos":"BTN","hand":"74o","raise":false},{"id":"pf:BTN:84o","pos":"BTN","hand":"84o","raise":false},{"id":"pf:BTN:43o","pos":"BTN","hand":"43o","raise":false},{"id":"pf:BTN:63o","pos":"BTN","hand":"63o","raise":false},{"id":"pf:BTN:T2o","pos":"BTN","hand":"T2o","raise":false},{"id":"pf:BTN:94o","pos":"BTN","hand":"94o","raise":false},{"id":"pf:BTN:73o","pos":"BTN","hand":"73o","raise":false},{"id":"pf:BTN:93o","pos":"BTN","hand":"93o","raise":false},{"id":"pf:BTN:52o","pos":"BTN","hand":"52o","raise":false},{"id":"pf:BTN:42o","pos":"BTN","hand":"42o","raise":false},{"id":"pf:BTN:92o","pos":"BTN","hand":"92o","raise":false},{"id":"pf:BTN:83o","pos":"BTN","hand":"83o","raise":false},{"id":"pf:BTN:82o","pos":"BTN","hand":"82o","raise":false},{"id":"pf:BTN:62o","pos":"BTN","hand":"62o","raise":false},{"id":"pf:BTN:32o","pos":"BTN","hand":"32o","raise":false},{"id":"pf:BTN:72o","pos":"BTN","hand":"72o","raise":false},{"id":"pf:SB:AA","pos":"SB","hand":"AA","raise":true},{"id":"pf:SB:KK","pos":"SB","hand":"KK","raise":true},{"id":"pf:SB:QQ","pos":"SB","hand":"QQ","raise":true},{"id":"pf:SB:JJ","pos":"SB","hand":"JJ","raise":true},{"id":"pf:SB:AKs","pos":"SB","hand":"AKs","raise":true},{"id":"pf:SB:TT","pos":"SB","hand":"TT","raise":true},{"id":"pf:SB:AQs","pos":"SB","hand":"AQs","raise":true},{"id":"pf:SB:KQs","pos":"SB","hand":"KQs","raise":true},{"id":"pf:SB:AJs","pos":"SB","hand":"AJs","raise":true},{"id":"pf:SB:AKo","pos":"SB","hand":"AKo","raise":true},{"id":"pf:SB:KJs","pos":"SB","hand":"KJs","raise":true},{"id":"pf:SB:ATs","pos":"SB","hand":"ATs","raise":true},{"id":"pf:SB:99","pos":"SB","hand":"99","raise":true},{"id":"pf:SB:QJs","pos":"SB","hand":"QJs","raise":true},{"id":"pf:SB:KTs","pos":"SB","hand":"KTs","raise":true},{"id":"pf:SB:AQo","pos":"SB","hand":"AQo","raise":true},{"id":"pf:SB:QTs","pos":"SB","hand":"QTs","raise":true},{"id":"pf:SB:JTs","pos":"SB","hand":"JTs","raise":true},{"id":"pf:SB:KQo","pos":"SB","hand":"KQo","raise":true},{"id":"pf:SB:88","pos":"SB","hand":"88","raise":true},{"id":"pf:SB:AJo","pos":"SB","hand":"AJo","raise":true},{"id":"pf:SB:A9s","pos":"SB","hand":"A9s","raise":false},{"id":"pf:SB:ATo","pos":"SB","hand":"ATo","raise":false},{"id":"pf:SB:KJo","pos":"SB","hand":"KJo","raise":false},{"id":"pf:SB:A8s","pos":"SB","hand":"A8s","raise":false},{"id":"pf:SB:K9s","pos":"SB","hand":"K9s","raise":false},{"id":"pf:SB:QJo","pos":"SB","hand":"QJo","raise":false},{"id":"pf:SB:KTo","pos":"SB","hand":"KTo","raise":false},{"id":"pf:SB:J9s","pos":"SB","hand":"J9s","raise":false},{"id":"pf:SB:Q9s","pos":"SB","hand":"Q9s","raise":false},{"id":"pf:SB:T9s","pos":"SB","hand":"T9s","raise":false},{"id":"pf:SB:A7s","pos":"SB","hand":"A7s","raise":false},{"id":"pf:SB:A5s","pos":"SB","hand":"A5s","raise":false},{"id":"pf:SB:QTo","pos":"SB","hand":"QTo","raise":false},{"id":"pf:SB:A6s","pos":"SB","hand":"A6s","raise":false},{"id":"pf:SB:77","pos":"SB","hand":"77","raise":false},{"id":"pf:SB:A4s","pos":"SB","hand":"A4s","raise":false},{"id":"pf:SB:JTo","pos":"SB","hand":"JTo","raise":false},{"id":"pf:SB:A3s","pos":"SB","hand":"A3s","raise":false},{"id":"pf:SB:K8s","pos":"SB","hand":"K8s","raise":false},{"id":"pf:SB:Q8s","pos":"SB","hand":"Q8s","raise":false},{"id":"pf:SB:T8s","pos":"SB","hand":"T8s","raise":false},{"id":"pf:SB:J8s","pos":"SB","hand":"J8s","raise":false},{"id":"pf:SB:A2s","pos":"SB","hand":"A2s","raise":false},{"id":"pf:SB:K7s","pos":"SB","hand":"K7s","raise":false},{"id":"pf:SB:A9o","pos":"SB","hand":"A9o","raise":false},{"id":"pf:SB:K6s","pos":"SB","hand":"K6s","raise":false},{"id":"pf:SB:98s","pos":"SB","hand":"98s","raise":false},{"id":"pf:SB:66","pos":"SB","hand":"66","raise":false},{"id":"pf:SB:T7s","pos":"SB","hand":"T7s","raise":false},{"id":"pf:SB:K5s","pos":"SB","hand":"K5s","raise":false},{"id":"pf:SB:K4s","pos":"SB","hand":"K4s","raise":false},{"id":"pf:SB:K9o","pos":"SB","hand":"K9o","raise":false},{"id":"pf:SB:97s","pos":"SB","hand":"97s","raise":false},{"id":"pf:SB:T9o","pos":"SB","hand":"T9o","raise":false},{"id":"pf:SB:A8o","pos":"SB","hand":"A8o","raise":false},{"id":"pf:SB:Q9o","pos":"SB","hand":"Q9o","raise":false},{"id":"pf:SB:Q7s","pos":"SB","hand":"Q7s","raise":false},{"id":"pf:SB:J7s","pos":"SB","hand":"J7s","raise":false},{"id":"pf:SB:K3s","pos":"SB","hand":"K3s","raise":false},{"id":"pf:SB:55","pos":"SB","hand":"55","raise":false},{"id":"pf:SB:87s","pos":"SB","hand":"87s","raise":false},{"id":"pf:SB:J9o","pos":"SB","hand":"J9o","raise":false},{"id":"pf:SB:K2s","pos":"SB","hand":"K2s","raise":false},{"id":"pf:SB:Q6s","pos":"SB","hand":"Q6s","raise":false},{"id":"pf:SB:A7o","pos":"SB","hand":"A7o","raise":false},{"id":"pf:SB:Q5s","pos":"SB","hand":"Q5s","raise":false},{"id":"pf:SB:A5o","pos":"SB","hand":"A5o","raise":false},{"id":"pf:SB:86s","pos":"SB","hand":"86s","raise":false},{"id":"pf:SB:76s","pos":"SB","hand":"76s","raise":false},{"id":"pf:SB:96s","pos":"SB","hand":"96s","raise":false},{"id":"pf:SB:A4o","pos":"SB","hand":"A4o","raise":false},{"id":"pf:SB:44","pos":"SB","hand":"44","raise":false},{"id":"pf:SB:T6s","pos":"SB","hand":"T6s","raise":false},{"id":"pf:SB:J6s","pos":"SB","hand":"J6s","raise":false},{"id":"pf:SB:Q4s","pos":"SB","hand":"Q4s","raise":false},{"id":"pf:SB:A6o","pos":"SB","hand":"A6o","raise":false},{"id":"pf:SB:K8o","pos":"SB","hand":"K8o","raise":false},{"id":"pf:SB:Q3s","pos":"SB","hand":"Q3s","raise":false},{"id":"pf:SB:A3o","pos":"SB","hand":"A3o","raise":false},{"id":"pf:SB:Q8o","pos":"SB","hand":"Q8o","raise":false},{"id":"pf:SB:K7o","pos":"SB","hand":"K7o","raise":false},{"id":"pf:SB:65s","pos":"SB","hand":"65s","raise":false},{"id":"pf:SB:T8o","pos":"SB","hand":"T8o","raise":false},{"id":"pf:SB:Q2s","pos":"SB","hand":"Q2s","raise":false},{"id":"pf:SB:75s","pos":"SB","hand":"75s","raise":false},{"id":"pf:SB:J5s","pos":"SB","hand":"J5s","raise":false},{"id":"pf:SB:98o","pos":"SB","hand":"98o","raise":false},{"id":"pf:SB:J4s","pos":"SB","hand":"J4s","raise":false},{"id":"pf:SB:54s","pos":"SB","hand":"54s","raise":false},{"id":"pf:SB:J8o","pos":"SB","hand":"J8o","raise":false},{"id":"pf:SB:A2o","pos":"SB","hand":"A2o","raise":false},{"id":"pf:SB:33","pos":"SB","hand":"33","raise":false},{"id":"pf:SB:J3s","pos":"SB","hand":"J3s","raise":false},{"id":"pf:SB:T5s","pos":"SB","hand":"T5s","raise":false},{"id":"pf:SB:64s","pos":"SB","hand":"64s","raise":false},{"id":"pf:SB:85s","pos":"SB","hand":"85s","raise":false},{"id":"pf:SB:K6o","pos":"SB","hand":"K6o","raise":false},{"id":"pf:SB:74s","pos":"SB","hand":"74s","raise":false},{"id":"pf:SB:J2s","pos":"SB","hand":"J2s","raise":false},{"id":"pf:SB:95s","pos":"SB","hand":"95s","raise":false},{"id":"pf:SB:22","pos":"SB","hand":"22","raise":false},{"id":"pf:SB:T4s","pos":"SB","hand":"T4s","raise":false},{"id":"pf:SB:K5o","pos":"SB","hand":"K5o","raise":false},{"id":"pf:SB:97o","pos":"SB","hand":"97o","raise":false},{"id":"pf:SB:53s","pos":"SB","hand":"53s","raise":false},{"id":"pf:SB:84s","pos":"SB","hand":"84s","raise":false},{"id":"pf:SB:K4o","pos":"SB","hand":"K4o","raise":false},{"id":"pf:SB:Q7o","pos":"SB","hand":"Q7o","raise":false},{"id":"pf:SB:T3s","pos":"SB","hand":"T3s","raise":false},{"id":"pf:SB:T2s","pos":"SB","hand":"T2s","raise":false},{"id":"pf:SB:87o","pos":"SB","hand":"87o","raise":false},{"id":"pf:SB:T7o","pos":"SB","hand":"T7o","raise":false},{"id":"pf:SB:43s","pos":"SB","hand":"43s","raise":false},{"id":"pf:SB:94s","pos":"SB","hand":"94s","raise":false},{"id":"pf:SB:J7o","pos":"SB","hand":"J7o","raise":false},{"id":"pf:SB:63s","pos":"SB","hand":"63s","raise":false},{"id":"pf:SB:93s","pos":"SB","hand":"93s","raise":false},{"id":"pf:SB:Q6o","pos":"SB","hand":"Q6o","raise":false},{"id":"pf:SB:76o","pos":"SB","hand":"76o","raise":false},{"id":"pf:SB:K2o","pos":"SB","hand":"K2o","raise":false},{"id":"pf:SB:73s","pos":"SB","hand":"73s","raise":false},{"id":"pf:SB:K3o","pos":"SB","hand":"K3o","raise":false},{"id":"pf:SB:96o","pos":"SB","hand":"96o","raise":false},{"id":"pf:SB:86o","pos":"SB","hand":"86o","raise":false},{"id":"pf:SB:Q5o","pos":"SB","hand":"Q5o","raise":false},{"id":"pf:SB:92s","pos":"SB","hand":"92s","raise":false},{"id":"pf:SB:52s","pos":"SB","hand":"52s","raise":false},{"id":"pf:SB:42s","pos":"SB","hand":"42s","raise":false},{"id":"pf:SB:Q4o","pos":"SB","hand":"Q4o","raise":false},{"id":"pf:SB:83s","pos":"SB","hand":"83s","raise":false},{"id":"pf:SB:T6o","pos":"SB","hand":"T6o","raise":false},{"id":"pf:SB:62s","pos":"SB","hand":"62s","raise":false},{"id":"pf:SB:32s","pos":"SB","hand":"32s","raise":false},{"id":"pf:SB:75o","pos":"SB","hand":"75o","raise":false},{"id":"pf:SB:J5o","pos":"SB","hand":"J5o","raise":false},{"id":"pf:SB:J6o","pos":"SB","hand":"J6o","raise":false},{"id":"pf:SB:82s","pos":"SB","hand":"82s","raise":false},{"id":"pf:SB:Q3o","pos":"SB","hand":"Q3o","raise":false},{"id":"pf:SB:65o","pos":"SB","hand":"65o","raise":false},{"id":"pf:SB:72s","pos":"SB","hand":"72s","raise":false},{"id":"pf:SB:J4o","pos":"SB","hand":"J4o","raise":false},{"id":"pf:SB:54o","pos":"SB","hand":"54o","raise":false},{"id":"pf:SB:Q2o","pos":"SB","hand":"Q2o","raise":false},{"id":"pf:SB:85o","pos":"SB","hand":"85o","raise":false},{"id":"pf:SB:95o","pos":"SB","hand":"95o","raise":false},{"id":"pf:SB:J3o","pos":"SB","hand":"J3o","raise":false},{"id":"pf:SB:T5o","pos":"SB","hand":"T5o","raise":false},{"id":"pf:SB:64o","pos":"SB","hand":"64o","raise":false},{"id":"pf:SB:J2o","pos":"SB","hand":"J2o","raise":false},{"id":"pf:SB:53o","pos":"SB","hand":"53o","raise":false},{"id":"pf:SB:T4o","pos":"SB","hand":"T4o","raise":false},{"id":"pf:SB:T3o","pos":"SB","hand":"T3o","raise":false},{"id":"pf:SB:74o","pos":"SB","hand":"74o","raise":false},{"id":"pf:SB:84o","pos":"SB","hand":"84o","raise":false},{"id":"pf:SB:43o","pos":"SB","hand":"43o","raise":false},{"id":"pf:SB:63o","pos":"SB","hand":"63o","raise":false},{"id":"pf:SB:T2o","pos":"SB","hand":"T2o","raise":false},{"id":"pf:SB:94o","pos":"SB","hand":"94o","raise":false},{"id":"pf:SB:73o","pos":"SB","hand":"73o","raise":false},{"id":"pf:SB:93o","pos":"SB","hand":"93o","raise":false},{"id":"pf:SB:52o","pos":"SB","hand":"52o","raise":false},{"id":"pf:SB:42o","pos":"SB","hand":"42o","raise":false},{"id":"pf:SB:92o","pos":"SB","hand":"92o","raise":false},{"id":"pf:SB:83o","pos":"SB","hand":"83o","raise":false},{"id":"pf:SB:82o","pos":"SB","hand":"82o","raise":false},{"id":"pf:SB:62o","pos":"SB","hand":"62o","raise":false},{"id":"pf:SB:32o","pos":"SB","hand":"32o","raise":false},{"id":"pf:SB:72o","pos":"SB","hand":"72o","raise":false}]},"potodds":{"name":"poker__pot_odds","cards":[{"id":"po:60:60","pot":60,"call":60,"pct":50},{"id":"po:100:50","pot":100,"call":50,"pct":33},{"id":"po:150:50","pot":150,"call":50,"pct":25},{"id":"po:300:60","pot":300,"call":60,"pct":17},{"id":"po:100:100","pot":100,"call":100,"pct":50},{"id":"po:200:100","pot":200,"call":100,"pct":33},{"id":"po:90:30","pot":90,"call":30,"pct":25},{"id":"po:150:30","pot":150,"call":30,"pct":17},{"id":"po:300:150","pot":300,"call":150,"pct":33},{"id":"po:120:40","pot":120,"call":40,"pct":25},{"id":"po:250:50","pot":250,"call":50,"pct":17},{"id":"po:80:80","pot":80,"call":80,"pct":50},{"id":"po:200:67","pot":200,"call":67,"pct":25},{"id":"po:500:100","pot":500,"call":100,"pct":17},{"id":"po:150:75","pot":150,"call":75,"pct":33},{"id":"po:300:100","pot":300,"call":100,"pct":25}]},"outs":{"name":"poker__outs_equity","cards":[{"id":"ot:2:flop","outs":2,"street":"flop","pct":8,"true":8},{"id":"ot:2:turn","outs":2,"street":"turn","pct":4,"true":4},{"id":"ot:3:flop","outs":3,"street":"flop","pct":12,"true":12},{"id":"ot:3:turn","outs":3,"street":"turn","pct":6,"true":7},{"id":"ot:4:flop","outs":4,"street":"flop","pct":16,"true":16},{"id":"ot:4:turn","outs":4,"street":"turn","pct":8,"true":9},{"id":"ot:5:flop","outs":5,"street":"flop","pct":20,"true":20},{"id":"ot:5:turn","outs":5,"street":"turn","pct":10,"true":11},{"id":"ot:6:flop","outs":6,"street":"flop","pct":24,"true":24},{"id":"ot:6:turn","outs":6,"street":"turn","pct":12,"true":13},{"id":"ot:7:flop","outs":7,"street":"flop","pct":28,"true":28},{"id":"ot:7:turn","outs":7,"street":"turn","pct":14,"true":15},{"id":"ot:8:flop","outs":8,"street":"flop","pct":32,"true":31},{"id":"ot:8:turn","outs":8,"street":"turn","pct":16,"true":17},{"id":"ot:9:flop","outs":9,"street":"flop","pct":36,"true":35},{"id":"ot:9:turn","outs":9,"street":"turn","pct":18,"true":20},{"id":"ot:10:flop","outs":10,"street":"flop","pct":40,"true":38},{"id":"ot:10:turn","outs":10,"street":"turn","pct":20,"true":22},{"id":"ot:11:flop","outs":11,"street":"flop","pct":44,"true":42},{"id":"ot:11:turn","outs":11,"street":"turn","pct":22,"true":24},{"id":"ot:12:flop","outs":12,"street":"flop","pct":48,"true":45},{"id":"ot:12:turn","outs":12,"street":"turn","pct":24,"true":26},{"id":"ot:13:flop","outs":13,"street":"flop","pct":52,"true":48},{"id":"ot:13:turn","outs":13,"street":"turn","pct":26,"true":28},{"id":"ot:14:flop","outs":14,"street":"flop","pct":56,"true":51},{"id":"ot:14:turn","outs":14,"street":"turn","pct":28,"true":30},{"id":"ot:15:flop","outs":15,"street":"flop","pct":60,"true":54},{"id":"ot:15:turn","outs":15,"street":"turn","pct":30,"true":33}]}};
+var MAXNEW = { preflop: 12, potodds: 8, outs: 8 };
+var sessions = {};
+for (var k in DECKS) sessions[k] = new SRS.Session(DECKS[k].name, DECKS[k].cards, { maxNewPerSession: MAXNEW[k] });
+
+var mode = "preflop", awaiting = false;
+var card = document.getElementById("card"), stat = document.getElementById("stat");
+
+var RANKS = "AKQJT98765432";
+function handGlyphs(h){
+  // "AKs" / "AKo" / "TT" -> two card glyphs (spade + spade/heart)
+  var r1, r2, suited;
+  if (h.length === 2){ r1 = h[0]; r2 = h[1]; suited = false; }  // pair
+  else { r1 = h[0]; r2 = h[1]; suited = h[2] === "s"; }
+  var s1 = '<span class="spade">'+r1+'\u2660</span>';
+  var s2 = (suited ? '<span class="spade">'+r2+'\u2660</span>'
+                   : '<span class="heart">'+r2+'\u2665</span>');
+  return s1 + " " + s2;
+}
+
+function setTab(){
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){
+    t.classList.toggle("on", t.dataset.m === mode);
+    var s = sessions[t.dataset.m].summary();
+    document.getElementById("b-" + t.dataset.m).textContent =
+      s.dueNow + s.newLeft > 0 ? (s.dueNow + Math.min(s.newLeft, MAXNEW[t.dataset.m])) + " due" : "✓";
+  });
+}
+
+function renderStat(){
+  var s = sessions[mode].summary();
+  stat.textContent = "left " + sessions[mode].remaining() + "  ·  seen " + s.seen + "/" + s.total +
+    (s.accuracy != null ? "  ·  accuracy " + Math.round(s.accuracy * 100) + "%" : "");
+}
+
+function fb(ok, html){
+  return '<div class="fb ' + (ok ? "ok" : "no") + '">' + html + '</div>';
+}
+
+function render(){
+  awaiting = false;
+  var c = sessions[mode].current();
+  setTab(); renderStat();
+  if (!c){ card.innerHTML = '<div class="done">All caught up here! 🎉<br><span style="font-size:13px;color:var(--mut);font-weight:400">Come back later or drill another deck.</span></div>'; return; }
+  if (mode === "preflop") renderPreflop(c);
+  else if (mode === "potodds") renderPot(c);
+  else renderOuts(c);
+}
+
+function afterAnswer(correct, explainHTML){
+  awaiting = true;
+  sessions[mode].answer(correct ? SRS.GRADES.good : SRS.GRADES.again);
+  var box = document.getElementById("area");
+  box.innerHTML = fb(correct, (correct ? "✓ Correct. " : "✗ ") + explainHTML) +
+                  '<div class="row" style="margin-top:14px"><button class="next" id="next">Next →</button></div>';
+  document.getElementById("next").onclick = render;
+  document.getElementById("next").focus();
+  setTab(); renderStat();
+}
+
+function renderPreflop(c){
+  card.innerHTML =
+    '<div class="prompt">Folded to you in the <b>' + c.pos + '</b>. You hold:</div>' +
+    '<div class="cardsvg">' + handGlyphs(c.hand) + '</div>' +
+    '<div class="note">' + c.hand + '</div>' +
+    '<div class="spacer"></div>' +
+    '<div id="area"><div class="row">' +
+      '<button class="raise" id="r">Raise</button>' +
+      '<button class="fold" id="f">Fold</button></div></div>';
+  var decide = function(choseRaise){
+    if (awaiting) return;
+    var correct = (choseRaise === c.raise);
+    var right = c.raise ? "Raise" : "Fold";
+    afterAnswer(correct, "<b>" + right + "</b> " + c.hand + " from " + c.pos +
+      (c.raise ? " — it's in your opening range." : " — not in your " + c.pos + " opening range."));
+  };
+  document.getElementById("r").onclick = function(){ decide(true); };
+  document.getElementById("f").onclick = function(){ decide(false); };
+}
+
+function numArea(ph){
+  return '<div id="area"><div class="row">' +
+    '<input type="number" id="ans" placeholder="' + ph + '" inputmode="decimal">' +
+    '<button class="check" id="chk">Check</button></div></div>';
+}
+function wireNum(check){
+  var inp = document.getElementById("ans");
+  document.getElementById("chk").onclick = check;
+  inp.addEventListener("keydown", function(e){ if (e.key === "Enter") check(); });
+  inp.focus();
+}
+
+function renderPot(c){
+  card.innerHTML =
+    '<div class="prompt">Pot odds — how much equity do you need to call?</div>' +
+    '<div class="hero">$' + c.pot + ' pot</div>' +
+    '<div class="note">It costs you <b>$' + c.call + '</b> to call.</div>' +
+    '<div class="spacer"></div>' +
+    '<div class="prompt" style="text-align:center">What % to win do you need? <span style="color:var(--mut)">(±2%)</span></div>' +
+    numArea("%");
+  wireNum(function(){
+    if (awaiting) return;
+    var v = parseFloat(document.getElementById("ans").value);
+    if (isNaN(v)) return;
+    var correct = Math.abs(v - c.pct) <= 2;
+    afterAnswer(correct, "You need <b>" + c.pct + "%</b>. " +
+      "$" + c.call + " ÷ ($" + c.pot + " + $" + c.call + ") = $" + c.call + "/$" + (c.pot + c.call) + " = " + c.pct + "%.");
+  });
+}
+
+function renderOuts(c){
+  card.innerHTML =
+    '<div class="prompt">Rule of 4 &amp; 2 — chance to hit your draw.</div>' +
+    '<div class="hero">' + c.outs + ' outs</div>' +
+    '<div class="note">on the <b>' + c.street + '</b> (' +
+      (c.street === "flop" ? "2 cards to come → ×4" : "1 card to come → ×2") + ')</div>' +
+    '<div class="spacer"></div>' +
+    '<div class="prompt" style="text-align:center">About what % to hit? <span style="color:var(--mut)">(±3%)</span></div>' +
+    numArea("%");
+  wireNum(function(){
+    if (awaiting) return;
+    var v = parseFloat(document.getElementById("ans").value);
+    if (isNaN(v)) return;
+    var correct = Math.abs(v - c.pct) <= 3;
+    afterAnswer(correct, "Rule says <b>" + c.outs + " × " + (c.street === "flop" ? 4 : 2) +
+      " = " + c.pct + "%</b> (true odds ≈ " + c["true"] + "%).");
+  });
+}
+
+Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){
+  t.onclick = function(){ mode = t.dataset.m; render(); };
+});
+document.getElementById("reset").onclick = function(e){
+  e.preventDefault();
+  if (confirm("Reset progress for this deck?")){ sessions[mode].reset(); render(); }
+};
+render();
+</script>
+</body></html>
