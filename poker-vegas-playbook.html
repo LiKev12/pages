@@ -90,6 +90,23 @@ Not gambling: a plan with a known edge and a known swing. Scan this before you s
 <tr><td>Rake</td><td>The casino's small <b>cut</b> of each pot (~10%, capped around $5–6).</td></tr>
 </table>
 
+<h2>🏆 Hand rankings — which hand beats which (best → worst)</h2>
+<p class="sub">The one thing you must know cold. <b>Rarer = stronger.</b> Read top to bottom; higher beats everything below it.</p>
+<table class="tbl gloss">
+<tr><th>#</th><th>Hand</th><th>Example</th></tr>
+<tr><td>1</td><td><b>Royal flush</b></td><td>A-K-Q-J-10, all one suit (rarest)</td></tr>
+<tr><td>2</td><td><b>Straight flush</b></td><td>5-6-7-8-9, all one suit</td></tr>
+<tr><td>3</td><td><b>Four of a kind</b> (quads)</td><td>9♥ 9♦ 9♠ 9♣</td></tr>
+<tr><td>4</td><td><b>Full house</b> (boat)</td><td>K-K-K + 5-5 (trips + a pair)</td></tr>
+<tr><td>5</td><td><b>Flush</b></td><td>any 5 cards of one suit</td></tr>
+<tr><td>6</td><td><b>Straight</b></td><td>5-6-7-8-9, mixed suits</td></tr>
+<tr><td>7</td><td><b>Three of a kind</b> (set/trips)</td><td>7-7-7</td></tr>
+<tr><td>8</td><td><b>Two pair</b></td><td>A-A + 8-8</td></tr>
+<tr><td>9</td><td><b>One pair</b></td><td>Q-Q</td></tr>
+<tr><td>10</td><td><b>High card</b></td><td>A-high, nothing made</td></tr>
+</table>
+<div class="warn"><b>The three beginners always mix up:</b> a <b>flush beats a straight</b> (#5 &gt; #6), a <b>full house beats a flush</b> (#4 &gt; #5), and <b>four of a kind beats a straight</b> (#3 &gt; #6) — yes, quads crush a straight. Memory hook: <i>the harder it is to make, the higher it beats.</i></div>
+
 <h2>1 · The 5 things every decision depends on</h2>
 <div class="cards">
 <div class="card"><b>Position</b><br>Where you sit. Later = act with more info = play more hands. Biggest edge.</div>
@@ -152,6 +169,7 @@ Our Monte Carlo agrees — note ×4 slightly <i>over</i>-states for big draws.</
 <tr><th>Outs</th><th>Typical draw</th><th>×4 (rule)</th><th>Flop: true %</th><th>×2 (rule)</th><th>Turn: true %</th></tr>
 <tr><td><b>4</b></td><td class='lft'>Gutshot straight</td><td>16%</td><td><b>16.5%</b></td><td>8%</td><td><b>8.7%</b></td></tr><tr><td><b>6</b></td><td class='lft'>Two overcards</td><td>24%</td><td><b>24.1%</b></td><td>12%</td><td><b>13.0%</b></td></tr><tr><td><b>8</b></td><td class='lft'>Open-ended straight</td><td>32%</td><td><b>31.5%</b></td><td>16%</td><td><b>17.4%</b></td></tr><tr><td><b>9</b></td><td class='lft'>Flush draw</td><td>36%</td><td><b>35.0%</b></td><td>18%</td><td><b>19.6%</b></td></tr><tr><td><b>12</b></td><td class='lft'>Flush + gutshot</td><td>48%</td><td><b>45.0%</b></td><td>24%</td><td><b>26.1%</b></td></tr><tr><td><b>15</b></td><td class='lft'>Flush + straight (combo)</td><td>60%</td><td><b>54.1%</b></td><td>30%</td><td><b>32.6%</b></td></tr>
 </table>
+<p class="mut"><b>Open-ender vs gutshot:</b> an <b>open-ended</b> straight draw has 4 cards in a row and fills at <i>either</i> end (e.g. 7-8-9-10 → 6 or J) = <b>8 outs</b>. A <b>gutshot</b> is missing one card in the <i>middle</i> (e.g. 7-8-10-J → only a 9) = <b>4 outs</b> — half as strong.</p>
 
 <h3>Step B — the price: what % you need to call a bet</h3>
 <table class="tbl">
